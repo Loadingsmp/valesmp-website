@@ -19,7 +19,7 @@ function TestBanner() {
   }, []);
   if (!sandbox) return null;
   return (
-    <div className="fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 rounded-full border border-gold-300/40 bg-gold-500 px-4 py-2 font-pixel text-[11px] uppercase text-gold-900 shadow-lg">
+    <div className="sh fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 border-[3px] border-black bg-au-base px-4 py-2 font-px text-[16px] uppercase text-[#3a1a06]">
       PayPal sandbox test mode, no real money
     </div>
   );

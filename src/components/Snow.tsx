@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
-type Flake = { x: number; y: number; s: number; v: number; d: number; a: number };
+type Flake = { x: number; y: number; s: number; v: number; d: number };
 
-export default function Snow() {
+export default function Snow({ density = 9000 }: { density?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -12,37 +12,37 @@ export default function Snow() {
     if (!ctx) return;
     let w = 0;
     let h = 0;
+    let unit = 2;
     let flakes: Flake[] = [];
     let frame = 0;
     const resize = () => {
-      const r = window.devicePixelRatio || 1;
       w = canvas.clientWidth;
       h = canvas.clientHeight;
-      canvas.width = w * r;
-      canvas.height = h * r;
-      ctx.setTransform(r, 0, 0, r, 0, 0);
-      const n = Math.round(Math.min(110, (w * h) / 14000));
-      flakes = Array.from({ length: n }, () => ({
+      canvas.width = w;
+      canvas.height = h;
+      unit = Number(getComputedStyle(document.documentElement).getPropertyValue("--s")) || 2;
+      flakes = Array.from({ length: Math.round((w * h) / density) }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        s: Math.random() < 0.18 ? 3 : 2,
-        v: 0.25 + Math.random() * 0.55,
+        s: Math.random() < 0.25 ? 2 : 1,
+        v: 0.3 + Math.random() * 0.6,
         d: Math.random() * Math.PI * 2,
-        a: 0.25 + Math.random() * 0.55,
       }));
     };
     const tick = () => {
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
         f.y += f.v;
-        f.d += 0.01;
-        f.x += Math.sin(f.d) * 0.25;
-        if (f.y > h + 4) {
-          f.y = -4;
+        f.d += 0.012;
+        if (f.y > h + 8) {
+          f.y = -8;
           f.x = Math.random() * w;
         }
-        ctx.fillStyle = `rgba(238, 248, 236, ${f.a * Math.max(0, 1 - f.y / h * 0.65)})`;
-        ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
+        const x = Math.round((f.x + Math.sin(f.d) * 6) / unit) * unit;
+        const y = Math.round(f.y / unit) * unit;
+        const size = f.s * unit;
+        ctx.fillStyle = f.s === 2 ? "#ffffff" : "#c9d8f2";
+        ctx.fillRect(x, y, size, size);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -53,7 +53,7 @@ export default function Snow() {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [density]);
 
   return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
 }

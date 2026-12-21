@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
-import { SPAWNERS, compact, headUrl, usd, type Item } from "@/lib/catalog";
+import { SPAWNERS, compact, usd, type Item } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import SectionHead from "./SectionHead";
 import Stepper from "./Stepper";
+import MobIcon from "./MobIcon";
 
 const TOP = Math.max(...SPAWNERS.map((s) => s.perHour || 0));
 const SORTS = [
-  ["earn", "Most earnings"],
-  ["cheap", "Lowest price"],
+  ["earn", "Best earners"],
+  ["cheap", "Cheapest"],
   ["name", "A to Z"],
 ] as const;
 
@@ -16,31 +17,29 @@ function SpawnerCard({ item }: { item: Item }) {
   const [packs, setPacks] = useState(1);
   const share = Math.sqrt((item.perHour || 0) / TOP);
   return (
-    <article className="card card-hover flex flex-col p-5">
+    <article className="panel flex flex-col">
       <div className="flex items-start gap-4">
-        <div className="relative grid h-[76px] w-[76px] shrink-0 place-items-center rounded-xl bg-[radial-gradient(circle_at_50%_40%,rgba(113,245,33,0.18),transparent_70%)] ring-1 ring-white/5">
-          <img src={headUrl(item, 64)} alt="" loading="lazy" className="h-14 w-14 drop-shadow-[0_8px_10px_rgba(0,0,0,0.6)]" />
-        </div>
-        <div className="min-w-0">
-          <h3 className="font-display text-lg font-bold leading-tight">{item.name}</h3>
-          <p className="mt-1 text-sm text-frost-400">{item.drops}</p>
+        <MobIcon item={item} />
+        <div className="min-w-0 pt-1">
+          <h3 className="sh text-[24px] leading-none text-ink-100">{item.short}</h3>
+          <p className="sh mt-1 text-[16px] leading-snug text-ink-300">{item.drops}</p>
         </div>
       </div>
-      <div className="mt-5">
-        <div className="mb-1.5 flex items-baseline justify-between text-xs">
-          <span className="text-frost-400">Earns per spawner</span>
-          <span className="font-pixel text-[12px] text-leaf-300">{compact(item.perHour || 0)} / hour</span>
+      <div className="mt-auto pt-5">
+        <div className="sh mb-2 flex items-baseline justify-between font-px text-[16px] uppercase">
+          <span className="text-ink-400">Earns</span>
+          <span className="text-em-light">{compact(item.perHour || 0)} / hour</span>
         </div>
-        <div className="meter"><span style={{ width: `${Math.max(6, share * 100)}%` }} /></div>
+        <div className="bar"><span style={{ width: `${Math.max(5, share * 100)}%` }} /></div>
       </div>
-      <div className="mt-5 flex items-end justify-between">
-        <div>
-          <span className="font-display text-2xl font-black">{usd(item.cents * packs)}</span>
-          <span className="ml-1.5 text-sm text-frost-400">for {packs * item.unit}</span>
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <div className="leading-none">
+          <span className="sh block text-[32px] text-ink-100">{usd(item.cents * packs)}</span>
+          <span className="sh mt-1 block font-px text-[16px] uppercase text-ink-400">{packs * item.unit} spawners</span>
         </div>
         <Stepper value={packs} max={item.max} onChange={setPacks} label={`Packs of 10 ${item.name}s`} />
       </div>
-      <button className="btn btn-leaf mt-4 w-full" onClick={() => { add(item, packs); setPacks(1); }}>
+      <button className="mc-btn mt-5 w-full" onClick={() => { add(item, packs); setPacks(1); }}>
         Add {packs * item.unit} to cart
       </button>
     </article>
@@ -57,29 +56,24 @@ export default function Spawners() {
     return l;
   }, [sort]);
   return (
-    <section className="relative py-20">
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent,rgba(15,31,21,0.55)_20%,rgba(15,31,21,0.55)_80%,transparent)]" />
-      <div className="container">
-        <SectionHead id="spawners" eyebrow="Spawners" title="Spawners that pay for themselves">
-          Sold in packs of 10 and stackable. Each price follows what the spawner really earns on ValeSMP: a spawner makes about 310 mobs an
-          hour, and the figure shows their drops at today's <span className="font-pixel text-[12px] text-frost-200">/sell</span> prices.
-        </SectionHead>
-        <div className="mb-6 flex flex-wrap justify-center gap-2">
-          {SORTS.map(([id, label]) => (
-            <button
-              key={id}
-              onClick={() => setSort(id)}
-              className={`rounded-full px-4 py-1.5 font-display text-sm font-semibold transition-colors ${sort === id ? "bg-leaf-500 text-night-950" : "bg-white/5 text-frost-200 hover:bg-white/10"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {list.map((s) => (
-            <SpawnerCard key={s.id} item={s} />
-          ))}
-        </div>
+    <section className="container py-16">
+      <SectionHead
+        id="spawners"
+        title="Spawners that"
+        accent="pay"
+        sub="Packs of 10, stackable. One spawner makes about 310 mobs an hour; the bar shows their drops at /sell prices."
+      />
+      <div className="mb-8 flex flex-wrap justify-center gap-3">
+        {SORTS.map(([id, label]) => (
+          <button key={id} onClick={() => setSort(id)} className={`mc-btn ${sort === id ? "on" : ""}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {list.map((s) => (
+          <SpawnerCard key={s.id} item={s} />
+        ))}
       </div>
     </section>
   );

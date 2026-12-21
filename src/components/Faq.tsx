@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
 import SectionHead from "./SectionHead";
 
 export const DISCORD = "https://discord.gg/valesmp";
@@ -16,25 +15,21 @@ const QA = [
 export default function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <section className="container max-w-3xl py-20">
-      <SectionHead id="help" eyebrow="Help" title="Questions and answers" />
-      <div className="space-y-3">
+    <section className="container max-w-3xl py-16">
+      <SectionHead id="help" title="Questions and" accent="answers" />
+      <div className="space-y-4">
         {QA.map(([q, a], i) => (
-          <div key={q} className="card overflow-hidden">
-            <button className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-display text-[17px] font-semibold" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
+          <div key={q} className="panel-plain bg-transparent">
+            <button className="sh flex w-full items-center justify-between gap-4 text-left text-[24px] text-ink-100 hover:text-au-light" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
               {q}
-              <ChevronDown size={18} className={`shrink-0 text-leaf-300 transition-transform ${open === i ? "rotate-180" : ""}`} />
+              <span className="text-au-light">{open === i ? "-" : "+"}</span>
             </button>
-            <div className={`grid transition-all duration-300 ${open === i ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-              <p className="overflow-hidden px-5 text-frost-400">
-                <span className="block pb-5">{a}</span>
-              </p>
-            </div>
+            {open === i && <p className="sh mt-3 text-[16px] leading-snug text-ink-300">{a}</p>}
           </div>
         ))}
       </div>
-      <p className="mt-8 text-center text-frost-400">
-        Still stuck? <a href={DISCORD} target="_blank" rel="noreferrer" className="font-semibold text-leaf-300 hover:underline">Ask us on Discord</a>
+      <p className="sh mt-8 text-center text-[16px] text-ink-300">
+        Still stuck? <a href={DISCORD} target="_blank" rel="noreferrer" className="text-au-light hover:underline">Ask us on Discord</a>
       </p>
     </section>
   );

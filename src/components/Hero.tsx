@@ -1,54 +1,35 @@
-import { ShieldCheck, Sparkles, Zap } from "lucide-react";
 import Snow from "./Snow";
-import Skyline from "./Skyline";
 import CopyIp from "./CopyIp";
-
-const TRUST = [
-  { icon: Zap, title: "Instant delivery", text: "Straight into the game, even when you are offline" },
-  { icon: Sparkles, title: "Java and Bedrock", text: "One store for every player on ValeSMP" },
-  { icon: ShieldCheck, title: "Secure checkout", text: "Paid through PayPal, cards accepted" },
-];
 
 export default function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden pb-40 pt-32 sm:pt-36">
+    <section id="top" className="relative overflow-hidden bg-navy-900 pt-[76px]">
+      <div className="rays pointer-events-none absolute left-1/2 top-[40%] h-[2400px] w-[2400px] -translate-x-1/2 -translate-y-1/2 animate-rays opacity-80" />
       <Snow />
-      <div className="container relative flex flex-col items-center text-center">
-        <span className="chip animate-rise">
-          <img src="/brand/gift.png" alt="" className="pixel h-4 w-4" />
-          Official ValeSMP store
-        </span>
+      <div className="container relative flex flex-col items-center pb-[calc(58px*var(--s))] pt-10 text-center md:pt-14">
         <img
-          src="/brand/logo.webp"
+          src="/art/esc_top.png"
           alt="ValeSMP"
-          className="mt-8 w-[min(560px,86vw)] animate-bob drop-shadow-[0_24px_50px_rgba(43,224,28,0.28)]"
-          style={{ animationDelay: "0.2s" }}
+          className="w-[216px] sm:w-[432px] lg:w-[864px]"
         />
-        <h1 className="mt-10 max-w-3xl animate-rise text-4xl font-black leading-[1.05] sm:text-6xl" style={{ animationDelay: "0.1s" }}>
-          Gear up for <span className="text-shine animate-shine">survival</span>
+        <p className="sh mt-8 font-px text-[16px] uppercase text-ink-300">The official ValeSMP store</p>
+        <h1 className="sh mt-3 text-[32px] leading-none text-ink-100 md:text-[48px]">
+          Ranks, spawners and <span className="text-au-light">keys</span>
         </h1>
-        <p className="mt-5 max-w-xl animate-rise text-lg text-frost-200" style={{ animationDelay: "0.18s" }}>
-          Ranks, spawners and crate keys for ValeSMP, handed to you in game the moment your payment goes through.
-        </p>
-        <div className="mt-9 flex animate-rise flex-wrap items-center justify-center gap-3" style={{ animationDelay: "0.26s" }}>
-          <a href="#ranks" className="btn btn-leaf px-6 text-lg">Browse the store</a>
+        <p className="sh mt-3 max-w-xl text-[24px] text-ink-300">Pay once and it lands in your game within seconds. Offline? It waits for your next join.</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <a href="#ranks" className="mc-btn gold min-w-[calc(80px*var(--s))]">Open the store</a>
           <CopyIp />
         </div>
-        <div className="mt-16 grid w-full max-w-4xl animate-rise gap-3 sm:grid-cols-3" style={{ animationDelay: "0.34s" }}>
-          {TRUST.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card flex items-start gap-3 p-4 text-left">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-leaf-500/10 text-leaf-300 ring-1 ring-leaf-300/20">
-                <Icon size={20} />
-              </span>
-              <span>
-                <span className="block font-display text-[15px] font-bold">{title}</span>
-                <span className="block text-sm text-frost-400">{text}</span>
-              </span>
-            </div>
-          ))}
-        </div>
       </div>
-      <Skyline />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0">
+        <img src="/art/creeper.png" alt="" className="absolute bottom-[calc(16px*var(--s))] left-[3%] hidden w-[calc(66px*var(--s))] animate-bob xl:block" />
+        <img src="/art/fox.png" alt="" className="absolute bottom-[calc(16px*var(--s))] right-[3%] hidden w-[calc(66px*var(--s))] animate-bob xl:block" style={{ animationDelay: "1.5s" }} />
+        <div
+          className="h-[calc(22px*var(--s))] w-full"
+          style={{ backgroundImage: "url(/art/ground.png)", backgroundSize: "calc(160px * var(--s)) calc(22px * var(--s))", backgroundRepeat: "repeat-x", imageRendering: "pixelated" }}
+        />
+      </div>
     </section>
   );
 }

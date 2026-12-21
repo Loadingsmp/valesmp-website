@@ -1,11 +1,7 @@
-import { Minus, Plus } from "lucide-react";
-
 export default function Stepper({ value, min = 1, max, onChange, label }: { value: number; min?: number; max: number; onChange: (v: number) => void; label: string }) {
   return (
-    <div className="stepper" role="group" aria-label={label}>
-      <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label="Less">
-        <Minus size={15} />
-      </button>
+    <div className="flex items-center gap-1.5" role="group" aria-label={label}>
+      <button type="button" className="mc-sq sh text-[24px]" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label="Less">-</button>
       <input
         value={value}
         inputMode="numeric"
@@ -14,11 +10,9 @@ export default function Stepper({ value, min = 1, max, onChange, label }: { valu
           const n = parseInt(e.target.value.replace(/\D/g, "") || "0", 10);
           onChange(Math.max(min, Math.min(max, n || min)));
         }}
-        className="h-9 w-11 bg-transparent text-center font-display font-bold text-white outline-none"
+        className="slot sh h-[calc(14px*var(--s))] w-[calc(16px*var(--s))] text-center text-[24px] text-ink-100 outline-none"
       />
-      <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label="More">
-        <Plus size={15} />
-      </button>
+      <button type="button" className="mc-sq sh text-[24px]" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label="More">+</button>
     </div>
   );
 }

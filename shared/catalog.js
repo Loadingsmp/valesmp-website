@@ -14,16 +14,16 @@ const rank = (id, name, cents, group, tier, colour, perks) => ({
 });
 
 export const RANKS = [
-  rank("rank-premium", "Premium", 999, "premium", 1, "#5BC0FF", [
+  rank("rank-premium", "Premium", 999, "premium", 1, "#22CFE6", [
     "Fly at spawn", "7 homes", "1 coin every minute online", "8 auction slots", "10 skeleton spawners, once", "Premium kit",
   ]),
-  rank("rank-ultimate", "Ultimate", 1999, "ultimate", 2, "#B38CFF", [
+  rank("rank-ultimate", "Ultimate", 1999, "ultimate", 2, "#FF8A14", [
     "Everything in Premium", "9 homes", "2 coins every minute online", "10 auction slots", "25 skeleton spawners in total", "Ultimate kit",
   ]),
-  rank("rank-eternal", "Eternal", 3499, "eternal", 3, "#FF8A3D", [
+  rank("rank-eternal", "Eternal", 3499, "eternal", 3, "#B4B0FF", [
     "Everything in Ultimate", "12 homes", "3 coins every minute online", "12 auction slots", "40 skeleton spawners in total", "Eternal kit",
   ]),
-  rank("rank-vale", "Vale", 5499, "vale", 4, "#71F521", [
+  rank("rank-vale", "Vale", 5499, "vale", 4, "#B2FF1C", [
     "Everything in Eternal", "15 homes", "4 coins every minute online", "14 auction slots", "64 skeleton spawners in total", "Vale kit",
   ]),
 ];
