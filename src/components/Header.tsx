@@ -1,73 +1,62 @@
-import { ShoppingCart, LogIn, LogOut, User } from "lucide-react";
-import { useApp } from "@/context/AppContext";
-import logo from "@/assets/logo.png";
-import { motion } from "framer-motion";
-import CurrencySelector from "./CurrencySelector";
+import { useEffect, useState } from "react";
+import { ShoppingBag } from "lucide-react";
+import { useCart } from "@/lib/cart";
+import CopyIp from "./CopyIp";
 
-const Header = () => {
-  const { username, logout, cartCount, setShowLogin, setShowCart } = useApp();
+const LINKS = [
+  ["Ranks", "#ranks"],
+  ["Spawners", "#spawners"],
+  ["Keys", "#keys"],
+  ["Help", "#help"],
+];
+
+export default function Header() {
+  const { count, setOpen, bump } = useCart();
+  const [solid, setSolid] = useState(false);
+  const [pop, setPop] = useState(false);
+
+  useEffect(() => {
+    const on = () => setSolid(window.scrollY > 12);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  useEffect(() => {
+    if (!bump) return;
+    setPop(true);
+    const t = setTimeout(() => setPop(false), 450);
+    return () => clearTimeout(t);
+  }, [bump]);
 
   return (
-    <motion.header
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 backdrop-blur-xl"
-      style={{ background: "hsla(40, 6%, 6%, 0.85)" }}
-    >
-      <div className="container mx-auto flex items-center justify-between py-3 px-4">
-        <a href="#top" className="flex items-center gap-3">
-          <img src={logo} alt="ValeSMP" className="h-10 glow-gold" />
+    <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${solid ? "border-b border-white/5 bg-night-950/80 backdrop-blur-xl" : ""}`}>
+      <div className="container flex h-[72px] items-center gap-6">
+        <a href="#top" className="flex shrink-0 items-center" aria-label="ValeSMP store home">
+          <img src="/brand/logo.webp" alt="ValeSMP" className="h-10 w-auto drop-shadow-[0_4px_12px_rgba(43,224,28,0.35)]" />
         </a>
-
-        <nav className="hidden md:flex items-center gap-8">
-          <a href="#ranks" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Ranks</a>
-          <a href="#keys" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Crate Keys</a>
-          <a href="#spawners" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Spawners</a>
-          <a href="https://discord.gg/4nGuVV3RH5" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Discord</a>
+        <nav className="hidden items-center gap-1 md:flex">
+          {LINKS.map(([label, href]) => (
+            <a key={href} href={href} className="rounded-md px-3 py-2 font-display text-[15px] font-semibold text-frost-200 transition-colors hover:bg-white/5 hover:text-white">
+              {label}
+            </a>
+          ))}
         </nav>
-
-        <div className="flex items-center gap-3">
-          <CurrencySelector />
-          {username ? (
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5">
-                <img
-                  src={`https://mc-heads.net/avatar/${username}/24`}
-                  alt={username}
-                  className="w-6 h-6 rounded"
-                />
-                <span className="text-sm font-medium text-foreground">{username}</span>
-              </div>
-              <button onClick={logout} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
-                <LogOut size={18} />
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => setShowLogin(true)}
-              className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground hover:bg-muted transition-colors"
-            >
-              <LogIn size={16} />
-              Login
-            </button>
-          )}
-
-          <button
-            onClick={() => setShowCart(true)}
-            className="relative p-2 rounded-lg bg-gradient-gold text-primary-foreground hover:opacity-90 transition-opacity"
-          >
-            <ShoppingCart size={18} />
-            {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                {cartCount}
+        <div className="ml-auto flex items-center gap-2">
+          <div className="hidden sm:block">
+            <CopyIp compact />
+          </div>
+          <button onClick={() => setOpen(true)} className={`btn btn-leaf relative !px-3.5 ${pop ? "scale-110" : ""}`} aria-label={`Cart, ${count} items`}>
+            <ShoppingBag size={18} strokeWidth={2.5} />
+            <span className="hidden sm:inline">Cart</span>
+            {count > 0 && (
+              <span className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full border-2 border-night-950 bg-gold-500 px-1 font-pixel text-[11px] text-gold-900">
+                {count > 99 ? "99+" : count}
               </span>
             )}
           </button>
         </div>
       </div>
-    </motion.header>
+    </header>
   );
-};
-
-export default Header;
+}

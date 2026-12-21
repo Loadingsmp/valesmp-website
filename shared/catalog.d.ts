@@ -1,0 +1,14 @@
+export const CURRENCY: string;
+export const MIN_ORDER_CENTS: number;
+export const MAX_LINES: number;
+export const CATEGORIES: { id: string; name: string; blurb: string }[];
+export const RANKS: unknown[];
+export const SPAWNERS: unknown[];
+export const KEYS: unknown[];
+export const ITEMS: unknown[];
+export const BY_ID: Record<string, unknown>;
+export const USERNAME: RegExp;
+export function shown(item: unknown, quantity: number): string;
+export function money(cents: number): string;
+export function priceOrder(lines: unknown): { lines: unknown[]; total: number };
+export function lineLabel(item: unknown): string;
