@@ -10,7 +10,10 @@ export type Item = {
   max: number;
   tier?: number;
   colour?: string;
-  perks?: string[];
+  deep?: string;
+  dark?: string;
+  days?: number;
+  perks?: [string, string, string][];
   mob?: string;
   perHour?: number;
   drops?: string;

@@ -1,62 +1,79 @@
-import { RANKS, usd, type Item } from "@/lib/catalog";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Check } from "lucide-react";
+import { RANKS, usd } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
-import SectionHead from "./SectionHead";
-
-export const GEM: Record<string, string> = { "rank-premium": "diamond", "rank-ultimate": "ruby", "rank-eternal": "amethyst", "rank-vale": "emerald" };
-
-function RankCard({ item }: { item: Item }) {
-  const { add, setOpen, lines } = useCart();
-  const top = item.tier === 4;
-  const inCart = lines.some((l) => l.item.id === item.id);
-  return (
-    <article className={`panel flex flex-col ${top ? "panel-gold" : ""}`}>
-      <div className="flex items-center gap-4">
-        <div className="slot grid h-[calc(22px*var(--s))] w-[calc(22px*var(--s))] shrink-0 place-items-center">
-          <img src={`/art/rank_${GEM[item.id]}.png`} alt="" className="w-[calc(16px*var(--s))]" />
-        </div>
-        <div>
-          <h3 className="sh text-[32px] leading-none" style={{ color: item.colour }}>{item.short}</h3>
-          {top ? (
-            <span className="sh mt-1.5 block font-px text-[16px] uppercase text-au-light">Top rank</span>
-          ) : (
-            <span className="sh mt-1.5 block font-px text-[16px] uppercase text-ink-400">Tier {item.tier}</span>
-          )}
-        </div>
-      </div>
-      <div className="mt-5 flex items-baseline gap-2">
-        <span className="sh text-[32px] leading-none text-ink-100">{usd(item.cents)}</span>
-        <span className="sh font-px text-[16px] uppercase text-ink-400">once, forever</span>
-      </div>
-      <ul className="mt-5 flex-1 space-y-2">
-        {item.perks?.map((p) => (
-          <li key={p} className="sh flex items-start gap-3 text-[16px] leading-snug text-ink-200">
-            <span className="mt-[0.4em] h-[calc(2px*var(--s))] w-[calc(2px*var(--s))] shrink-0" style={{ background: item.colour }} />
-            {p}
-          </li>
-        ))}
-      </ul>
-      <button
-        className={`mc-btn mt-6 w-full ${top ? "gold" : ""}`}
-        onClick={() => {
-          if (!inCart) add(item, 1);
-          setOpen(true);
-        }}
-      >
-        {inCart ? "In your cart" : `Get ${item.short}`}
-      </button>
-    </article>
-  );
-}
+import RankCard from "./RankCard";
+import { Count, Rise, Roll, Words } from "./Motion";
 
 export default function Ranks() {
+  const { add, setOpen, lines, name } = useCart();
+  const [at, setAt] = useState(RANKS.length - 1);
+  const item = RANKS[at];
+  const inCart = lines.some((l) => l.item.id === item.id);
   return (
-    <section className="container py-16">
-      <SectionHead id="ranks" title="Choose your" accent="rank" sub="Permanent. Every rank keeps all perks of the ranks below it." />
-      <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-        {RANKS.map((r) => (
-          <RankCard key={r.id} item={r} />
-        ))}
+    <section id="ranks" className="wrap py-16 md:py-28">
+      <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
+        <h2 className="title"><Words text="Ranks" /></h2>
+        <p className="sub">30 days each. Buy again and the days add up.</p>
       </div>
+      <Rise>
+        <div className="grid overflow-hidden rounded-[32px] bg-card md:rounded-[44px] lg:grid-cols-[1.08fr_1fr]">
+          <div className="relative flex min-h-[430px] items-center justify-center overflow-hidden bg-[#1b1b1f] px-6 [container-type:inline-size] sm:min-h-[600px] lg:min-h-[600px]">
+            <div className="relative w-full max-w-[500px] translate-y-[33%]" style={{ perspective: 1400 }}>
+              <div className="invisible aspect-[1.586] w-full" />
+              {RANKS.map((r, i) => {
+                const back = (i - at + RANKS.length) % RANKS.length;
+                return (
+                  <motion.div
+                    key={r.id}
+                    className="absolute inset-0"
+                    initial={false}
+                    animate={{ y: `${back * -23}%`, scale: 1 - back * 0.045, zIndex: 10 - back }}
+                    transition={{ type: "spring", stiffness: 210, damping: 24, delay: back * 0.03 }}
+                    onClick={() => setAt(i)}
+                    style={{ cursor: back ? "pointer" : "default", }}
+                  >
+                    <RankCard item={r} name={name.trim()} live={back === 0} />
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex flex-col p-6 md:p-10 lg:p-12">
+            <div className="flex rounded-full bg-lift p-1" role="tablist" aria-label="Ranks">
+              {RANKS.map((r, i) => (
+                <button key={r.id} role="tab" aria-selected={i === at} onClick={() => setAt(i)} className="relative h-11 flex-1 rounded-full text-[14px] font-semibold sm:text-[16px]">
+                  {i === at && <motion.span layoutId="rank" className="absolute inset-0 rounded-full bg-white" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                  <span className={`relative transition-colors ${i === at ? "text-black" : "text-soft hover:text-white"}`}>{r.short}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-9 flex items-baseline gap-3">
+              <Roll value={usd(item.cents)} className="text-[52px] font-extrabold leading-[1.1] tracking-[-0.05em] md:text-[72px]" />
+              <span className="whitespace-nowrap text-[16px] font-medium text-soft md:text-[18px]">for {item.days} days</span>
+            </div>
+            <dl className="mt-6 flex-1">
+              {item.perks!.map(([label, value, note]) => (
+                <div key={label} className="flex items-center justify-between gap-4 border-b border-line py-4">
+                  <dt>
+                    <span className="block text-[17px] font-semibold">{label}</span>
+                    <span className="block text-[14px] text-soft">{note}</span>
+                  </dt>
+                  <dd className="text-[32px] font-extrabold tracking-[-0.04em]"><Count to={Number(value)} /></dd>
+                </div>
+              ))}
+              <div className="flex items-start gap-3 pt-5 text-[16px] text-soft">
+                <Check size={20} strokeWidth={2.8} className="mt-0.5 shrink-0" style={{ color: item.colour }} />
+                Fly at spawn, a coloured name and a higher place in the tab
+              </div>
+            </dl>
+            <button className="pill pill-white mt-8 h-16 w-full text-[18px]" onClick={() => { if (!inCart) add(item, 1); setOpen(true); }}>
+              {inCart ? "In your cart" : `Get ${item.short}`}
+            </button>
+          </div>
+        </div>
+      </Rise>
     </section>
   );
 }

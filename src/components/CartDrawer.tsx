@@ -1,18 +1,47 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Trash2, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import { MIN_ORDER_CENTS, USERNAME, shown, usd } from "@/lib/catalog";
+import { MIN_ORDER_CENTS, USERNAME, shown, usd, type Item } from "@/lib/catalog";
 import { api, type Capture, type StoreConfig } from "@/lib/api";
 import { loadPayPal } from "@/lib/paypal";
+import { DISCORD } from "@/lib/links";
+import { EASE, Roll } from "./Motion";
+import NameField from "./NameField";
+import Object3D from "./Object3D";
 import Stepper from "./Stepper";
-import { DISCORD } from "./Faq";
-import MobIcon from "./MobIcon";
-import { keyIcon } from "./Keys";
-import { GEM } from "./Ranks";
+import { keyArt } from "./Keys";
+import { GEM } from "./RankCard";
 
-function avatar(name: string) {
-  const java = /^[A-Za-z0-9_]{3,16}$/.test(name);
-  return `https://mc-heads.net/avatar/${java ? name : "MHF_Steve"}/64`;
+function Thumb({ item }: { item: Item }) {
+  if (item.category === "ranks") {
+    return (
+      <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-[18px]" style={{ background: item.dark }}>
+        <img src={`/art/rank_${GEM[item.id]}.png`} alt="" className="pixel w-12" />
+      </span>
+    );
+  }
+  return (
+    <span className="h-[72px] w-[72px] shrink-0 rounded-[18px] bg-[#2b2b31]">
+      <Object3D kind={item.category === "keys" ? "key" : "spawner"} id={item.category === "keys" ? keyArt(item) : item.head} className="h-full w-full" />
+    </span>
+  );
+}
+
+function Confetti() {
+  const bits = useMemo(() => Array.from({ length: 44 }, (_, i) => ({
+    x: Math.cos(i * 2.4) * (90 + ((i * 53) % 190)),
+    y: -90 - ((i * 71) % 260),
+    s: 6 + (i % 3) * 4,
+    c: ["#35d32f", "#ffc928", "#3f97ff", "#ff4552", "#ffffff"][i % 5],
+  })), []);
+  return (
+    <span className="pointer-events-none absolute left-1/2 top-[42%]" aria-hidden>
+      {bits.map((b, i) => (
+        <motion.span key={i} className="absolute" style={{ width: b.s, height: b.s, background: b.c }} initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x: b.x, y: [0, b.y, b.y + 520], opacity: [1, 1, 0], rotate: b.x * 2 }} transition={{ duration: 2.1, ease: "easeOut", times: [0, 0.35, 1] }} />
+      ))}
+    </span>
+  );
 }
 
 function Pay({ name, onDone, onError }: { name: string; onDone: (c: Capture) => void; onError: (m: string) => void }) {
@@ -35,7 +64,7 @@ function Pay({ name, onDone, onError }: { name: string; onDone: (c: Capture) => 
         const paypal = await loadPayPal(cfg.clientId, cfg.currency);
         if (!alive || !box.current) return;
         const b = paypal.Buttons({
-          style: { layout: "vertical", color: "gold", shape: "rect", label: "pay", height: 46 },
+          style: { layout: "vertical", color: "gold", shape: "pill", label: "pay", height: 50 },
           createOrder: async () => {
             const { name: n, lines: l } = latest.current;
             const res = await api<{ id: string }>("/api/checkout", { name: n, lines: l.map((x) => ({ id: x.item.id, quantity: x.quantity })) });
@@ -73,22 +102,16 @@ function Pay({ name, onDone, onError }: { name: string; onDone: (c: Capture) => 
 
   return (
     <div className="relative">
-      {state === "loading" && (
-        <div className="sh flex h-[110px] items-center justify-center text-ink-300">Loading PayPal...</div>
-      )}
-      {state === "off" && (
-        <div className="slot sh p-4 text-[16px] text-au-light">Checkout is being set up right now. Please come back in a little while.</div>
-      )}
-      {state === "busy" && (
-        <div className="sh absolute inset-0 z-10 flex items-center justify-center bg-slate-800/95 text-[16px] text-ink-100">Finishing your payment...</div>
-      )}
-      <div ref={box} className={state === "loading" || state === "off" ? "hidden" : "bg-[#f3f4f6] p-3"} />
+      {state === "loading" && <div className="h-[50px] animate-pulse rounded-full bg-lift" aria-label="Loading PayPal" />}
+      {state === "off" && <div className="rounded-[20px] bg-lift p-4 text-[15px] leading-snug">Checkout is being set up right now. Please come back in a little while.</div>}
+      {state === "busy" && <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] bg-card font-semibold">Finishing your payment</div>}
+      <div ref={box} className={state === "loading" || state === "off" ? "hidden" : "rounded-[28px] bg-white p-3"} />
     </div>
   );
 }
 
 export default function CartDrawer() {
-  const { lines, total, set, remove, open, setOpen, name, setName, clear } = useCart();
+  const { lines, total, set, remove, open, setOpen, name, clear } = useCart();
   const [error, setError] = useState("");
   const [done, setDone] = useState<Capture | null>(null);
   const valid = USERNAME.test(name.trim());
@@ -110,96 +133,80 @@ export default function CartDrawer() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-          <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
+        <motion.div className="fixed inset-0 z-50 overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+          <div className="absolute inset-0 bg-black/65" onClick={() => setOpen(false)} />
           <motion.aside
             role="dialog"
+            aria-modal
             aria-label="Your cart"
-            className="absolute right-0 top-0 flex h-full w-full max-w-[480px] flex-col border-l-[3px] border-black bg-slate-800"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "tween", duration: 0.2, ease: "easeOut" }}
+            className="absolute inset-x-0 bottom-0 top-10 flex flex-col overflow-hidden rounded-t-[32px] bg-card md:inset-y-4 md:left-auto md:right-4 md:w-[480px] md:rounded-[36px]"
+            initial={{ x: innerWidth < 768 ? 0 : "105%", y: innerWidth < 768 ? "100%" : 0 }}
+            animate={{ x: 0, y: 0 }}
+            exit={{ x: innerWidth < 768 ? 0 : "105%", y: innerWidth < 768 ? "100%" : 0 }}
+            transition={{ duration: 0.55, ease: EASE }}
           >
-            <div className="flex items-center justify-between border-b-[3px] border-black bg-[#171b26] px-5 py-4">
-              <h2 className="sh text-[32px] text-ink-100">Your <span className="text-au-light">cart</span></h2>
-              <button onClick={() => setOpen(false)} className="mc-sq sh text-[24px]" aria-label="Close">x</button>
+            <div className="flex items-center justify-between px-6 pb-3 pt-6 md:px-8 md:pt-8">
+              <h2 className="text-[32px] font-extrabold tracking-[-0.045em]">{done ? "" : "Your cart"}</h2>
+              <button onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full bg-lift transition duration-300 hover:rotate-90 hover:bg-[#2d2d34]" aria-label="Close"><X size={20} strokeWidth={2.6} /></button>
             </div>
 
             {done ? (
-              <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-                <img src="/brand/gift.png" alt="" className="w-[calc(16px*var(--s)*2)] animate-bob" />
-                <h3 className="sh mt-6 text-[48px] text-em-light">THANK YOU</h3>
-                <p className="sh font-px text-[16px] uppercase text-ink-300">for your purchase</p>
+              <div className="relative flex flex-1 flex-col items-center justify-center px-8 pb-10 text-center">
+                <Confetti />
+                <motion.img src="/brand/gift.png" alt="" className="pixel w-32" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 11 }} />
+                <h3 className="mt-7 text-[52px] font-extrabold leading-none tracking-[-0.05em]">Thank you</h3>
                 {done.queued ? (
-                  <p className="sh mt-5 text-[16px] text-ink-200">
-                    <span className="text-au-light">{done.items?.join(", ")}</span> {done.items && done.items.length > 1 ? "are" : "is"} on the way to <span className="text-ink-100">{done.name}</span>. Join the server and it arrives within seconds.
+                  <p className="mt-5 max-w-[32ch] text-[18px] leading-snug text-soft">
+                    <span className="text-white">{done.items?.join(", ")}</span> {done.items && done.items.length > 1 ? "are" : "is"} on the way to <span className="text-white">{done.name}</span>. Join the server to get it.
                   </p>
                 ) : (
-                  <p className="sh mt-5 text-[16px] text-ink-200">{done.error}</p>
+                  <p className="mt-5 max-w-[32ch] text-[18px] leading-snug text-soft">{done.error}</p>
                 )}
-                <p className="sh mt-4 font-px text-[16px] uppercase text-ink-400">Order {done.order}</p>
-                <button className="mc-btn gold mt-8" onClick={() => { setDone(null); setOpen(false); }}>Back to the store</button>
+                <p className="mt-5 text-[14px] text-soft">Order {done.order}</p>
+                <button className="pill pill-white mt-9 h-14 px-9" onClick={() => { setDone(null); setOpen(false); }}>Back to the shop</button>
               </div>
             ) : lines.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-                <img src="/brand/gift.png" alt="" className="w-[calc(16px*var(--s))] opacity-60" />
-                <p className="sh mt-4 text-[24px] text-ink-300">Your cart is empty.</p>
-                <a href="#ranks" onClick={() => setOpen(false)} className="mc-btn mt-6">Open the store</a>
+              <div className="flex flex-1 flex-col items-center justify-center px-8 pb-16 text-center">
+                <Object3D kind="key" id="common" className="h-52 w-52" />
+                <p className="mt-5 text-[22px] font-semibold tracking-[-0.02em]">Nothing in here yet</p>
+                <button onClick={() => setOpen(false)} className="pill pill-white mt-7">Keep shopping</button>
               </div>
             ) : (
-              <>
-                <ul className="flex-1 space-y-3 overflow-y-auto px-5 py-5">
-                  {lines.map(({ item, quantity }) => (
-                    <li key={item.id} className="slot flex items-center gap-3 p-3">
-                      {item.category === "spawners" && <MobIcon item={item} scale="2" />}
-                      {item.category === "keys" && <img src={keyIcon(item)} alt="" className="w-10 shrink-0" />}
-                      {item.category === "ranks" && (
-                        <img src={`/art/rank_${GEM[item.id]}.png`} alt="" className="w-10 shrink-0" />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="sh truncate text-[16px] text-ink-100">{shown(item, quantity)}</p>
-                        <p className="sh text-[16px] text-au-light">{usd(item.cents * quantity)}</p>
-                      </div>
-                      {item.max > 1 && <Stepper value={quantity} max={item.max} onChange={(v) => set(item.id, v)} label={item.name} />}
-                      <button onClick={() => remove(item.id)} className="sh px-2 text-[24px] text-ink-400 hover:text-[#ff6a62]" aria-label={`Remove ${item.name}`}>x</button>
-                    </li>
-                  ))}
+              <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain">
+                <ul className="flex-1 px-6 md:px-8">
+                  <AnimatePresence initial={false}>
+                    {lines.map(({ item, quantity }) => (
+                      <motion.li key={item.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
+                        <div className="flex items-center gap-4 py-3">
+                          <Thumb item={item} />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[17px] font-semibold leading-tight tracking-[-0.015em]">{shown(item, quantity)}</p>
+                            <p className="mt-1 text-[15px] text-soft">{usd(item.cents * quantity)}{item.days ? `, ${item.days} days` : ""}</p>
+                            {item.max > 1 && <div className="mt-2 flex"><Stepper value={quantity} max={item.max} onChange={(v) => set(item.id, v)} label={item.name} /></div>}
+                          </div>
+                          <button onClick={() => remove(item.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-soft transition hover:bg-lift hover:text-white" aria-label={`Remove ${item.name}`}><Trash2 size={18} strokeWidth={2.2} /></button>
+                        </div>
+                      </motion.li>
+                    ))}
+                  </AnimatePresence>
                 </ul>
-                <div className="space-y-4 border-t-[3px] border-black bg-[#171b26] px-5 py-5">
-                  <label className="block">
-                    <span className="sh mb-2 block font-px text-[16px] uppercase text-ink-300">Minecraft name</span>
-                    <div className="flex items-center gap-3">
-                      <img src={avatar(name.trim())} alt="" className="slot h-12 w-12 p-1" />
-                      <input
-                        value={name}
-                        onChange={(e) => { setName(e.target.value.replace(/\s/g, "")); setError(""); }}
-                        placeholder="Steve or .BedrockName"
-                        maxLength={17}
-                        autoComplete="off"
-                        spellCheck={false}
-                        className={`slot sh h-12 w-full px-3 text-[24px] text-ink-100 outline-none placeholder:text-ink-400 ${name && !valid ? "ring-2 ring-[#ff6a62]" : ""}`}
-                      />
-                    </div>
-                    {name && !valid && <span className="sh mt-1.5 block text-[16px] text-[#ff8a7c]">2 to 16 letters, numbers or _. Bedrock names start with a dot.</span>}
-                  </label>
-                  <div className="flex items-baseline justify-between">
-                    <span className="sh font-px text-[16px] uppercase text-ink-300">Total</span>
-                    <span className="sh text-[32px] text-ink-100">{usd(total)}</span>
+                <div className="space-y-5 px-6 pb-7 pt-4 md:px-8">
+                  <NameField id="cart-name" onEdit={() => setError("")} />
+                  <div className="flex items-end justify-between border-t border-line pt-5">
+                    <span className="pb-1.5 text-[18px] font-medium text-soft">Total</span>
+                    <Roll value={usd(total)} className="text-[44px] font-extrabold leading-[1.1] tracking-[-0.05em]" />
                   </div>
-                  {error && <div className="slot sh p-3 text-[16px] text-[#ff8a7c]">{error}</div>}
+                  {error && <div role="alert" className="rounded-[20px] bg-[#3a1a1c] p-4 text-[15px] leading-snug text-[#ffb3b5]">{error}</div>}
                   {!enough ? (
-                    <p className="slot sh p-3 text-center text-[16px] text-ink-300">The smallest order is {usd(MIN_ORDER_CENTS)}.</p>
+                    <p className="flex h-14 items-center justify-center rounded-full bg-lift text-[16px] font-semibold text-soft">The smallest order is {usd(MIN_ORDER_CENTS)}</p>
                   ) : !valid ? (
-                    <p className="slot sh p-3 text-center text-[16px] text-ink-300">Enter your Minecraft name to pay.</p>
+                    <button className="pill pill-white h-14 w-full" onClick={() => document.getElementById("cart-name")?.focus()}>Enter your name to pay</button>
                   ) : (
                     <Pay name={name.trim()} onDone={onDone} onError={onError} />
                   )}
-                  <p className="sh text-center text-[16px] text-ink-400">
-                    Delivered automatically in game. Help on <a className="text-au-light hover:underline" href={DISCORD} target="_blank" rel="noreferrer">Discord</a>.
-                  </p>
+                  <p className="text-center text-[14px] text-soft">Need help? <a className="text-white underline underline-offset-4" href={DISCORD} target="_blank" rel="noreferrer">Ask on Discord</a></p>
                 </div>
-              </>
+              </div>
             )}
           </motion.aside>
         </motion.div>

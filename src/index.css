@@ -3,157 +3,47 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --s: 2;
-  }
-
-  @media (min-width: 768px) {
-    :root {
-      --s: 3;
-    }
-  }
-
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 90px;
-    background: #141923;
-  }
-
-  body {
-    @apply font-px text-ink-200 antialiased;
-    background: #141923;
-    font-size: 16px;
-    line-height: 1.5;
-    min-height: 100vh;
-  }
-
-  img {
-    image-rendering: pixelated;
-  }
-
-  img.smooth {
-    image-rendering: auto;
-  }
-
-  ::selection {
-    background: #22a53c;
+    color-scheme: dark;
+    background: #0a0a0c;
     color: #fff;
+    -webkit-tap-highlight-color: transparent;
   }
-
-  :focus-visible {
-    outline: 3px solid #ffcf4e;
-    outline-offset: 3px;
+  body {
+    @apply font-sans antialiased;
+    overflow-x: hidden;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *, *::before, *::after {
-      animation: none !important;
-      transition: none !important;
-    }
+  button, a, input {
+    @apply outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+  }
+  section[id] {
+    scroll-margin-top: 38px;
+    @apply md:scroll-mt-2.5;
   }
 }
 
 @layer components {
-  .sh {
-    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+  .wrap {
+    @apply mx-auto w-full max-w-[1320px] px-4 md:px-8;
   }
-
-  .panel {
-    position: relative;
-    border: 0 solid transparent;
-    border-image: url("/art/panel.png") 11 12 3 12 fill / calc(11px * var(--s)) calc(12px * var(--s)) calc(3px * var(--s)) repeat;
-    padding: calc(14px * var(--s)) calc(8px * var(--s)) calc(7px * var(--s));
+  .pixel {
+    image-rendering: pixelated;
   }
-
-  .panel-gold {
-    border-image-source: url("/art/panel-gold.png");
+  .pill {
+    @apply inline-flex h-12 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[16px] font-semibold transition duration-300 ease-out active:scale-[0.96];
   }
-
-  .panel-plain {
-    border-image: url("/art/plain.png") 3 fill / calc(3px * var(--s)) repeat;
-    padding: calc(7px * var(--s));
+  .pill-white {
+    @apply bg-white text-black hover:bg-[#dcdce0];
   }
-
-  .mc-btn {
-    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-px text-ink-100;
-    height: calc(14px * var(--s));
-    padding: 0 calc(8px * var(--s));
-    border: 0 solid transparent;
-    border-image: url("/art/btn.png") 7 10 fill / calc(7px * var(--s)) calc(10px * var(--s)) stretch;
-    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
-    font-size: 16px;
-    line-height: 1;
+  .pill-dark {
+    @apply bg-lift text-white hover:bg-[#2d2d34];
   }
-
-  @media (min-width: 768px) {
-    .mc-btn {
-      font-size: 24px;
-    }
+  .title {
+    @apply text-[44px] font-extrabold leading-[1.02] tracking-[-0.045em] md:text-[76px];
   }
-
-  .mc-btn:hover:not(:disabled),
-  .mc-btn.on {
-    border-image-source: url("/art/btn-hi.png");
-    color: #fff3a6;
-  }
-
-  .mc-btn:active:not(:disabled) {
-    transform: translateY(2px);
-  }
-
-  .mc-btn:disabled {
-    border-image-source: url("/art/btn-off.png");
-    color: #7d8797;
-    cursor: not-allowed;
-  }
-
-  .mc-btn.gold {
-    border-image-source: url("/art/btn-hi.png");
-    color: #fff3a6;
-  }
-
-  .mc-btn.gold:hover:not(:disabled) {
-    color: #ffffff;
-  }
-
-  .mc-sq {
-    @apply inline-grid shrink-0 place-items-center font-px text-ink-100;
-    width: calc(14px * var(--s));
-    height: calc(14px * var(--s));
-    border: 0 solid transparent;
-    border-image: url("/art/sq.png") 5 fill / calc(5px * var(--s)) stretch;
-  }
-
-  .mc-sq:hover:not(:disabled) {
-    border-image-source: url("/art/sq-hi.png");
-  }
-
-  .mc-sq:disabled {
-    opacity: 0.4;
-  }
-
-  .slot {
-    background: #15181d;
-    box-shadow: inset calc(1px * var(--s)) calc(1px * var(--s)) 0 #0b0d10, inset calc(-1px * var(--s)) calc(-1px * var(--s)) 0 #3a414b;
-  }
-
-  .bar {
-    height: calc(3px * var(--s));
-    background: #15181d;
-    box-shadow: 0 0 0 calc(1px * var(--s)) #000;
-  }
-
-  .bar > span {
-    display: block;
-    height: 100%;
-    background: #4fd85a;
-    box-shadow: inset 0 calc(1px * var(--s)) 0 #a6f07a, inset 0 calc(-1px * var(--s)) 0 #22a53c;
-  }
-
-  .rays {
-    background: repeating-conic-gradient(from 0deg at 50% 50%, #1d2338 0deg 7deg, #222a43 7deg 14deg);
+  .sub {
+    @apply max-w-[34ch] text-[18px] leading-snug text-soft md:text-[20px];
   }
 }
+

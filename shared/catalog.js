@@ -1,31 +1,31 @@
 export const CURRENCY = "USD";
 export const MIN_ORDER_CENTS = 100;
 export const MAX_LINES = 20;
+export const RANK_DAYS = 30;
 
 export const CATEGORIES = [
-  { id: "ranks", name: "Ranks", blurb: "Permanent ranks with perks on every SMP server." },
+  { id: "ranks", name: "Ranks", blurb: "Monthly ranks with perks on every SMP server." },
   { id: "spawners", name: "Spawners", blurb: "Stackable SmartSpawner spawners, sold in packs of 10." },
   { id: "keys", name: "Crate Keys", blurb: "Keys go straight to your /keys balance. Every crate lets you pick your reward." },
 ];
 
-const rank = (id, name, cents, group, tier, colour, perks) => ({
-  id, category: "ranks", name: `${name} Rank`, short: name, cents, unit: 1, max: 1, tier, colour, perks,
-  commands: [`lp user %player% parent add ${group}`],
+const rank = (id, name, cents, group, tier, colour, deep, dark, perks) => ({
+  id, category: "ranks", name: `${name} Rank`, short: name, cents, unit: 1, max: 1, tier, colour, deep, dark, days: RANK_DAYS, perks,
+  commands: [`lp user %player% parent addtemp ${group} ${RANK_DAYS}d accumulate`],
 });
 
+const perks = (name, homes, slots, coins, kits, inside) => [
+  ["Homes", `${homes}`, "instead of 2"],
+  ["Auction slots", `${slots}`, "instead of 6"],
+  ["Coins every hour", `${coins}`, "even while AFK"],
+  ["Kits every day", `${kits}`, inside],
+];
+
 export const RANKS = [
-  rank("rank-premium", "Premium", 999, "premium", 1, "#22CFE6", [
-    "Fly at spawn", "7 homes", "1 coin every minute online", "8 auction slots", "10 skeleton spawners, once", "Premium kit",
-  ]),
-  rank("rank-ultimate", "Ultimate", 1999, "ultimate", 2, "#FF8A14", [
-    "Everything in Premium", "9 homes", "2 coins every minute online", "10 auction slots", "25 skeleton spawners in total", "Ultimate kit",
-  ]),
-  rank("rank-eternal", "Eternal", 3499, "eternal", 3, "#B4B0FF", [
-    "Everything in Ultimate", "12 homes", "3 coins every minute online", "12 auction slots", "40 skeleton spawners in total", "Eternal kit",
-  ]),
-  rank("rank-vale", "Vale", 5499, "vale", 4, "#B2FF1C", [
-    "Everything in Eternal", "15 homes", "4 coins every minute online", "14 auction slots", "64 skeleton spawners in total", "Vale kit",
-  ]),
+  rank("rank-premium", "Premium", 799, "premium", 1, "#22CFE6", "#0FA3BE", "#0B5E70", perks("Premium", 7, 8, 60, 2, "netherite gear, 21 totems")),
+  rank("rank-ultimate", "Ultimate", 1299, "ultimate", 2, "#FF8A14", "#F07A0C", "#97430A", perks("Ultimate", 9, 10, 120, 3, "netherite gear, 21 totems")),
+  rank("rank-eternal", "Eternal", 1999, "eternal", 3, "#B4B0FF", "#7C74F0", "#3F3899", perks("Eternal", 12, 12, 180, 4, "netherite gear, 21 totems")),
+  rank("rank-vale", "Vale", 2999, "vale", 4, "#B2FF1C", "#5FB512", "#2C6408", perks("Vale", 15, 14, 240, 5, "full netherite set, 21 totems")),
 ];
 
 const spawner = (mob, name, cents, perHour, drops, head) => ({

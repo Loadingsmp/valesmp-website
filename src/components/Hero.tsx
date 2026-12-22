@@ -1,34 +1,70 @@
-import Snow from "./Snow";
-import CopyIp from "./CopyIp";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, Check, Copy } from "lucide-react";
+import Object3D from "./Object3D";
+import { SERVER_ADDRESS } from "@/lib/links";
+import { SPAWNERS } from "@/lib/catalog";
+import { EASE, Words } from "./Motion";
+
+const PIECES = [
+  { kind: "key" as const, id: "tools", pose: [0.3, -0.5, -0.5], box: "left-[2%] top-[4%] w-[46%]", depth: -140, delay: 0.1 },
+  { kind: "key" as const, id: "loot", pose: [0.3, 0.55, 0.55], box: "right-[-3%] top-[-4%] w-[50%]", depth: -40, delay: 0.2 },
+  { kind: "spawner" as const, id: SPAWNERS.find((s) => s.mob === "creeper")!.head!, pose: [0.36, -0.62, 0], box: "left-[21%] top-[28%] w-[58%]", depth: -220, delay: 0 },
+  { kind: "key" as const, id: "spawner", pose: [0.25, 0.5, -0.9], box: "left-[-4%] bottom-[-2%] w-[44%]", depth: -90, delay: 0.3 },
+  { kind: "key" as const, id: "netherite", pose: [0.3, -0.5, 0.7], box: "right-[-2%] bottom-[-6%] w-[46%]", depth: -170, delay: 0.25 },
+];
+
+function Piece({ p, scroll }: { p: (typeof PIECES)[number]; scroll: ReturnType<typeof useScroll>["scrollYProgress"] }) {
+  const y = useTransform(scroll, [0, 1], [0, p.depth]);
+  return (
+    <motion.div style={{ y }} className={`absolute aspect-square ${p.box}`}>
+      <motion.div className="h-full w-full" initial={{ opacity: 0, scale: 0.5, y: 80 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 70, damping: 13, delay: 0.2 + p.delay }}>
+        <Object3D kind={p.kind} id={p.id} pose={p.pose as [number, number, number]} follow className="h-full w-full" />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function Address() {
+  const [done, setDone] = useState(false);
+  const copy = () =>
+    navigator.clipboard.writeText(SERVER_ADDRESS).then(() => {
+      setDone(true);
+      setTimeout(() => setDone(false), 1600);
+    }).catch(() => undefined);
+  return (
+    <button onClick={copy} className="pill pill-dark h-14">
+      {done ? "Copied" : SERVER_ADDRESS}
+      {done ? <Check size={18} strokeWidth={2.6} className="text-go" /> : <Copy size={17} strokeWidth={2.4} className="text-soft" />}
+    </button>
+  );
+}
 
 export default function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
   return (
-    <section id="top" className="relative overflow-hidden bg-navy-900 pt-[76px]">
-      <div className="rays pointer-events-none absolute left-1/2 top-[40%] h-[2400px] w-[2400px] -translate-x-1/2 -translate-y-1/2 animate-rays opacity-80" />
-      <Snow />
-      <div className="container relative flex flex-col items-center pb-[calc(58px*var(--s))] pt-10 text-center md:pt-14">
-        <img
-          src="/art/esc_top.png"
-          alt="ValeSMP"
-          className="w-[216px] sm:w-[432px] lg:w-[864px]"
-        />
-        <p className="sh mt-8 font-px text-[16px] uppercase text-ink-300">The official ValeSMP store</p>
-        <h1 className="sh mt-3 text-[32px] leading-none text-ink-100 md:text-[48px]">
-          Ranks, spawners and <span className="text-au-light">keys</span>
+    <section ref={ref} className="wrap relative grid items-center gap-6 pb-10 pt-[104px] lg:min-h-[min(100svh,900px)] lg:grid-cols-[1.05fr_1fr] lg:pb-16">
+      <motion.div style={{ y }} className="relative z-10">
+        <h1 className="text-[60px] font-extrabold leading-[0.95] tracking-[-0.055em] sm:text-[84px] lg:text-[112px] xl:text-[128px]">
+          <Words text="Survival shop" delay={0.1} />
         </h1>
-        <p className="sh mt-3 max-w-xl text-[24px] text-ink-300">Pay once and it lands in your game within seconds. Offline? It waits for your next join.</p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <a href="#ranks" className="mc-btn gold min-w-[calc(80px*var(--s))]">Open the store</a>
-          <CopyIp />
-        </div>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0">
-        <img src="/art/creeper.png" alt="" className="absolute bottom-[calc(16px*var(--s))] left-[3%] hidden w-[calc(66px*var(--s))] animate-bob xl:block" />
-        <img src="/art/fox.png" alt="" className="absolute bottom-[calc(16px*var(--s))] right-[3%] hidden w-[calc(66px*var(--s))] animate-bob xl:block" style={{ animationDelay: "1.5s" }} />
-        <div
-          className="h-[calc(22px*var(--s))] w-full"
-          style={{ backgroundImage: "url(/art/ground.png)", backgroundSize: "calc(160px * var(--s)) calc(22px * var(--s))", backgroundRepeat: "repeat-x", imageRendering: "pixelated" }}
-        />
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.45 }}>
+          <p className="mt-6 max-w-[30ch] text-[20px] leading-snug text-soft md:text-[24px]">Ranks, spawners and crate keys, in your game seconds after you pay.</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a href="#ranks" className="pill pill-white group h-14 px-8">
+              Start shopping
+              <ArrowDown size={18} strokeWidth={2.6} className="transition-transform duration-300 group-hover:translate-y-1" />
+            </a>
+            <Address />
+          </div>
+        </motion.div>
+      </motion.div>
+      <div className="relative mx-auto aspect-square w-full max-w-[640px]">
+        {PIECES.map((p) => (
+          <Piece key={p.id} p={p} scroll={scrollYProgress} />
+        ))}
       </div>
     </section>
   );

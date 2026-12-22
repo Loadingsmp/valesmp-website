@@ -29,7 +29,7 @@ test("spawner prices follow the panda anchor of 25 USD per 100", () => {
 
 test("orders are priced on the server, never from the client", () => {
   const p = priceOrder([{ id: "spawner-panda", quantity: 10, cents: 1 }, { id: "rank-vale", quantity: 1, price: 0 }]);
-  assert.equal(p.total, 250 * 10 + 5499);
+  assert.equal(p.total, 250 * 10 + 2999);
   assert.throws(() => priceOrder([]), /empty/);
   assert.throws(() => priceOrder([{ id: "nope", quantity: 1 }]), /no longer sold/);
   assert.throws(() => priceOrder([{ id: "rank-vale", quantity: 2 }]), /between 1 and 1/);
@@ -73,7 +73,7 @@ function paidOrder(over = {}) {
       amount: { currency_code: "USD", value: "79.99" },
       items: [
         { sku: "spawner-panda", name: "Panda Spawner", quantity: "10", unit_amount: { value: "2.50", currency_code: "USD" } },
-        { sku: "rank-vale", name: "Vale Rank", quantity: "1", unit_amount: { value: "54.99", currency_code: "USD" } },
+        { sku: "rank-vale", name: "Vale Rank", quantity: "1", unit_amount: { value: "29.99", currency_code: "USD" } },
       ],
       payments: { captures: [{ id: "CAP123", status: "COMPLETED", amount: { value: "79.99", currency_code: "USD" } }] },
     }],
