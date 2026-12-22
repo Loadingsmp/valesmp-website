@@ -1,12 +1,12 @@
 import { useEffect, useRef, type RefObject } from "react";
-import type { Handle, Kind } from "@/three/mount";
-import { engine } from "@/lib/three";
+import type { Kind } from "@/three/mount";
+import type { Order } from "@/three/host";
+import { engine, next, when } from "@/lib/three";
 
 type Props = {
   kind: Kind;
   id?: string;
   className?: string;
-  pose?: [number, number, number];
   zoom?: number;
   area?: RefObject<HTMLElement>;
   spin?: number;
@@ -15,79 +15,100 @@ type Props = {
   rest?: boolean;
 };
 
-let line: Promise<unknown> = Promise.resolve();
-
-function turn(job: () => void) {
-  line = line.then(() => new Promise<void>((next) => {
-    job();
-    setTimeout(next, 30);
-  })).catch(() => undefined);
-}
-
-export default function Object3D({ kind, id = kind, className = "", pose, zoom, area, spin = 0, follow = false, state, rest = false }: Props) {
+export default function Object3D({ kind, id = kind, className = "", zoom = 1, area, spin = 0, follow = false, state, rest = false }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const handle = useRef<Handle | null>(null);
-
-  const latest = useRef(state);
-  latest.current = state;
-  const still = useRef(rest);
-  still.current = rest;
+  const tell = useRef<(o: (n: number) => Order) => void>(() => undefined);
+  const latest = useRef({ state, rest });
+  latest.current = { state, rest };
 
   useEffect(() => {
-    let alive = true;
     const el = ref.current!;
+    const n = next();
     const zone: HTMLElement | Window = follow ? window : area?.current || el;
     const box = area?.current || el;
+    let alive = true;
+    let asked = false;
+    let seen = false;
+    let raf = 0;
+    let send: ((o: Order, move?: Transferable[]) => void) | null = null;
+    let size = { wide: 0, high: 0 };
+    let spot = { x: 0, y: 0 };
+    const measure = () => send?.({ op: "size", n, ...size, density: Math.min(2, window.devicePixelRatio || 1) });
     const move = (e: Event) => {
       const p = e as PointerEvent;
-      if (p.pointerType === "touch") return;
-      const r = follow ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : box.getBoundingClientRect();
-      handle.current?.look(((p.clientX - r.left) / r.width - 0.5) * 2, ((p.clientY - r.top) / r.height - 0.5) * 2);
+      if (p.pointerType === "touch" || !seen) return;
+      spot = { x: p.clientX, y: p.clientY };
+      raf ||= requestAnimationFrame(() => {
+        raf = 0;
+        const r = follow ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : box.getBoundingClientRect();
+        send?.({ op: "look", n, x: ((spot.x - r.left) / r.width - 0.5) * 2, y: ((spot.y - r.top) / r.height - 0.5) * 2 });
+      });
     };
-    const enter = () => handle.current?.lively(true);
-    const leave = () => handle.current?.lively(false);
-    const build = () => engine().then((m) => turn(() => {
-      if (!alive) return;
-      handle.current = m.mount(el, kind, id, pose, zoom);
-      if (follow) handle.current?.lively(true);
-      if (latest.current) handle.current?.set(latest.current);
-      handle.current?.rest(still.current);
-    })).catch(() => undefined);
-    const near = new IntersectionObserver((seen) => {
-      if (!seen.some((e) => e.isIntersecting)) return;
+    const enter = () => send?.({ op: "lively", n, on: true });
+    const leave = () => {
+      send?.({ op: "lively", n, on: false });
+      send?.({ op: "look", n, x: 0, y: 0 });
+    };
+    const build = () => {
+      if (asked) return;
+      asked = true;
+      engine().then((m) => {
+        if (!alive) return;
+        send = m.send;
+        when(n, () => { el.style.opacity = "1"; });
+        const canvas = m.apart ? el.transferControlToOffscreen() : el;
+        send({ op: "mount", n, canvas, kind, id, zoom, modal: Boolean(el.closest("[role=dialog]")), lively: follow, ...latest.current }, m.apart ? [canvas as OffscreenCanvas] : []);
+        measure();
+        send({ op: "see", n, on: seen });
+      }).catch(() => undefined);
+    };
+    tell.current = (o) => send?.(o(n));
+    const ro = new ResizeObserver(([e]) => {
+      size = { wide: e.contentRect.width, high: e.contentRect.height };
+      measure();
+    });
+    ro.observe(el);
+    const near = new IntersectionObserver((list) => {
+      if (!list[list.length - 1].isIntersecting) return;
       near.disconnect();
       build();
-    }, { rootMargin: "600px 200px" });
-    const spot = el.getBoundingClientRect();
-    if (spot.top < innerHeight + 600 && spot.bottom > -600) build();
-    else near.observe(el);
-    zone.addEventListener("pointermove", move);
+    }, { rootMargin: "900px 200px" });
+    near.observe(el);
+    const io = new IntersectionObserver((list) => {
+      seen = list[list.length - 1].isIntersecting;
+      send?.({ op: "see", n, on: seen });
+    }, { rootMargin: "60px" });
+    io.observe(el);
+    zone.addEventListener("pointermove", move, { passive: true });
     if (!follow) {
       zone.addEventListener("pointerenter", enter);
       zone.addEventListener("pointerleave", leave);
     }
     return () => {
       alive = false;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
       near.disconnect();
+      io.disconnect();
       zone.removeEventListener("pointermove", move);
       zone.removeEventListener("pointerenter", enter);
       zone.removeEventListener("pointerleave", leave);
-      handle.current?.free();
-      handle.current = null;
+      send?.({ op: "free", n });
+      send = null;
     };
   }, [kind, id]);
 
   useEffect(() => {
-    if (spin) handle.current?.spin();
+    if (spin) tell.current((n) => ({ op: "spin", n }));
   }, [spin]);
 
   useEffect(() => {
-    if (state) handle.current?.set(state);
+    if (state) tell.current((n) => ({ op: "set", n, state }));
   }, [state]);
 
   useEffect(() => {
-    handle.current?.rest(rest);
+    tell.current((n) => ({ op: "rest", n, on: rest }));
   }, [rest]);
 
-  return <canvas ref={ref} aria-hidden className={`block ${className}`} />;
+  return <canvas key={`${kind}-${id}`} ref={ref} aria-hidden style={{ opacity: 0, transition: "opacity 0.35s" }} className={`block ${className}`} />;
 }

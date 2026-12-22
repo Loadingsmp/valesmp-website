@@ -1,27 +1,39 @@
 import * as THREE from "three";
-import { calm } from "@/lib/calm";
+import { skylight } from "./paint";
 
+export type Surface = HTMLCanvasElement | OffscreenCanvas;
+type Pen = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export type View = {
-  canvas: HTMLCanvasElement;
+  canvas: Surface | null;
+  pen: Pen | null;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   tick: (dt: number, time: number) => void;
+  onDraw: () => void;
+  wide: number;
+  high: number;
+  density: number;
   visible: boolean;
-  lively: boolean;
+  modal: boolean;
   drawn: boolean;
-  fit: () => void;
   at: number;
   until: number;
 };
 
+const STEPS = [1, 0.8];
+const FASTEST = 11.5;
+const MOST = 1150000;
 const views = new Set<View>();
 let renderer: THREE.WebGLRenderer | null = null;
 let env: THREE.Texture | null = null;
+let still = false;
 let running = false;
 let last = 0;
-let quality = 1;
-let gaps: number[] = [];
 let woke = 0;
+let step = 0;
+let half = false;
+let odd = false;
+let gaps: number[] = [];
 let wide = 0;
 let high = 0;
 
@@ -45,13 +57,23 @@ function studio(r: THREE.WebGLRenderer) {
   return t;
 }
 
-export function boot() {
+export function board(w: number, h: number): Surface {
+  if (typeof document === "undefined") return new OffscreenCanvas(w, h);
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+export function boot(quiet: boolean) {
+  still = quiet;
   if (renderer) return true;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ canvas: board(16, 16), alpha: true, antialias: true, powerPreference: "high-performance" });
   } catch {
     return false;
   }
+  renderer.debug.checkShaderErrors = false;
   renderer.setPixelRatio(1);
   renderer.setClearColor(0, 0);
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -65,63 +87,86 @@ export function makeScene() {
   const scene = new THREE.Scene();
   scene.environment = env;
   scene.environmentIntensity = 1.15;
+  scene.add(skylight(1.15));
   const sun = new THREE.DirectionalLight("#ffffff", 3.4);
   sun.position.set(-2, 3, 11);
   scene.add(sun);
   return scene;
 }
 
-function draw(v: View) {
-  const w = v.canvas.width;
-  const h = v.canvas.height;
-  if (!renderer || !w || !h) return;
+function render(v: View, w: number, h: number) {
   if (w > wide || h > high) {
     wide = Math.max(wide, w);
     high = Math.max(high, h);
-    renderer.setSize(wide, high, false);
+    renderer!.setSize(wide, high, false);
   }
-  renderer.setViewport(0, high - h, w, h);
-  renderer.setScissor(0, high - h, w, h);
-  renderer.setScissorTest(true);
+  renderer!.setViewport(0, high - h, w, h);
+  renderer!.setScissor(0, high - h, w, h);
+  renderer!.setScissorTest(true);
   v.camera.aspect = w / h;
   v.camera.zoom = Math.min(1, w / h);
   v.camera.updateProjectionMatrix();
-  renderer.render(v.scene, v.camera);
-  const c = v.canvas.getContext("2d")!;
-  c.clearRect(0, 0, w, h);
-  c.drawImage(renderer.domElement, 0, 0, w, h, 0, 0, w, h);
+  renderer!.render(v.scene, v.camera);
+}
+
+function fit(v: View) {
+  if (!v.canvas || !v.wide || !v.high) return false;
+  const scale = Math.min(v.density, Math.sqrt(MOST / (v.wide * v.high))) * STEPS[step];
+  const w = Math.max(1, Math.round(v.wide * scale));
+  const h = Math.max(1, Math.round(v.high * scale));
+  if (v.canvas.width !== w || v.canvas.height !== h) {
+    v.canvas.width = w;
+    v.canvas.height = h;
+  }
+  return true;
+}
+
+function draw(v: View) {
+  if (!renderer || !fit(v)) return;
+  const { width: w, height: h } = v.canvas!;
+  render(v, w, h);
+  v.pen ||= v.canvas!.getContext("2d") as Pen;
+  v.pen.globalCompositeOperation = "copy";
+  v.pen.drawImage(renderer.domElement, 0, 0, w, h, 0, 0, w, h);
+  if (v.drawn) return;
   v.drawn = true;
+  v.onDraw();
+}
+
+export async function ready(v: View) {
+  await renderer!.compileAsync(v.scene, v.camera);
+  v.tick(0.016, 1);
+  render(v, 48, 48);
 }
 
 function judge(gap: number, now: number) {
-  if (now - woke < 1500 || gap > 250) return;
+  if (now - woke < 1200 || gap > 200) return;
   gaps.push(gap);
-  if (gaps.length < 32) return;
-  const middle = gaps.sort((x, y) => x - y)[16];
+  if (gaps.length < 45) return;
+  const slow = gaps.sort((x, y) => x - y)[27] > 21;
   gaps = [];
-  const next = middle > 26 ? Math.max(0.62, quality * Math.sqrt(22 / middle)) : middle < 17.5 ? Math.min(1, quality * 1.04) : quality;
-  if (next === quality) return;
-  quality = next;
-  for (const v of views) v.fit();
+  if (!slow) return;
+  if (step < STEPS.length - 1) step++;
+  else half = true;
+  woke = now - 700;
 }
 
 function loop(now: number) {
   judge(now - last, now);
-  const dialog = document.querySelector("[role=dialog]");
   last = now;
+  odd = !odd;
+  const front = [...views].some((v) => v.modal && v.visible);
   let any = false;
   for (const v of views) {
-    if (!v.visible) continue;
-    if (v.drawn && now > v.until) continue;
+    if (!v.visible || (v.drawn && now > v.until)) continue;
+    if (front && v.drawn && !v.modal) continue;
     any = true;
-    if (dialog && v.drawn && !dialog.contains(v.canvas)) continue;
-    const rest = v.lively && v.canvas.width * v.canvas.height < 250000 ? 0 : 29;
-    if (v.drawn && now - v.at < rest) continue;
+    if (v.drawn && (now - v.at < FASTEST || (half && odd))) continue;
     v.tick(Math.min(0.06, (now - v.at) / 1000), now / 1000);
     v.at = now;
     draw(v);
   }
-  if (any && !calm()) requestAnimationFrame(loop);
+  if (any && !still) requestAnimationFrame(loop);
   else running = false;
 }
 
@@ -135,32 +180,10 @@ export function wake() {
 
 export function join(v: View) {
   views.add(v);
-  const size = v.fit = () => {
-    const r = v.canvas.getBoundingClientRect();
-    const area = v.canvas.clientWidth * v.canvas.clientHeight;
-    const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1150000 / Math.max(1, area))) * quality;
-    const w = Math.round(v.canvas.clientWidth * dpr);
-    const h = Math.round(v.canvas.clientHeight * dpr);
-    if (r.width && (v.canvas.width !== w || v.canvas.height !== h)) {
-      v.canvas.width = w;
-      v.canvas.height = h;
-      v.drawn = false;
-      wake();
-    }
-  };
-  const ro = new ResizeObserver(size);
-  ro.observe(v.canvas);
-  const io = new IntersectionObserver((seen) => {
-    v.visible = seen[seen.length - 1].isIntersecting;
-    if (v.visible) wake();
-  }, { rootMargin: "80px" });
-  io.observe(v.canvas);
-  const spot = v.canvas.getBoundingClientRect();
-  v.visible = spot.top < innerHeight + 80 && spot.bottom > -80;
-  size();
-  return () => {
-    ro.disconnect();
-    io.disconnect();
-    views.delete(v);
-  };
+  wake();
+}
+
+export function part(v: View) {
+  views.delete(v);
+  wake();
 }

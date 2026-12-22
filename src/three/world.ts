@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Voxels } from "./geometry";
+import { crowd, matte, tinted } from "./paint";
 
 const hash = (x: number, y: number, z: number) => Math.abs(Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453) % 1;
 const of = (list: string[]) => (x: number, y: number, z: number) => list[Math.floor(hash(x, y, z) * list.length)];
@@ -250,25 +251,26 @@ export function buildBed() {
 
 export function smoke(at: THREE.Vector3) {
   const n = 9;
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, roughness: 1 }), n);
-  const m = new THREE.Matrix4();
+  const box = tinted(new THREE.BoxGeometry(1, 1, 1));
+  const mesh = new THREE.Group();
+  const puffs = Array.from({ length: n }, () => {
+    const p = new THREE.Mesh(box, matte);
+    mesh.add(p);
+    return p;
+  });
   return {
     mesh,
-    tick: (t: number) => {
-      for (let i = 0; i < n; i++) {
-        const k = (t * 0.13 + i / n) % 1;
-        const s = 0.3 + Math.sin(k * Math.PI) * 0.75;
-        m.makeRotationY(k * 3 + i).scale(new THREE.Vector3(s, s, s)).setPosition(at.x + Math.sin(k * 4 + i) * 0.35 + k * 1.6, at.y + k * 5.2, at.z);
-        mesh.setMatrixAt(i, m);
-      }
-      mesh.instanceMatrix.needsUpdate = true;
-    },
+    tick: (t: number) => puffs.forEach((p, i) => {
+      const k = (t * 0.13 + i / n) % 1;
+      p.scale.setScalar(0.3 + Math.sin(k * Math.PI) * 0.75);
+      p.rotation.y = k * 3 + i;
+      p.position.set(at.x + Math.sin(k * 4 + i) * 0.35 + k * 1.6, at.y + k * 5.2, at.z);
+    }),
   };
 }
 
 export function snowfall(n: number, wide: number, top: number, low: number) {
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), new THREE.MeshBasicMaterial({ color: "#ffffff" }), n);
-  mesh.frustumCulled = false;
+  const mesh = crowd(n, 0.13);
   const m = new THREE.Matrix4();
   return {
     mesh,

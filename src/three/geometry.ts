@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { board } from "./stage";
+import { gloss, lamp, matte } from "./paint";
 
 type P = [number, number];
 
@@ -89,10 +91,9 @@ export function pixelObject(art: { rows: string[]; ramps: Record<string, [string
   const at = (x: number, y: number) => rows[y]?.[x] ?? ".";
   const full = (x: number, y: number) => letters.includes(at(x, y));
   const res = 8;
-  const canvas = document.createElement("canvas");
-  canvas.width = w * res;
-  canvas.height = h * res;
-  const c = canvas.getContext("2d")!;
+  const across = w + 3;
+  const canvas = board(across * res, h * res);
+  const c = canvas.getContext("2d") as CanvasRenderingContext2D;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (!full(x, y)) continue;
     const [light, mid, dark] = ramps[at(x, y)];
@@ -101,18 +102,24 @@ export function pixelObject(art: { rows: string[]; ramps: Record<string, [string
     c.fillStyle = lit && !shade ? light : shade && !lit ? dark : mid;
     c.fillRect(x * res, y * res, res, res);
   }
+  c.fillStyle = "#ffffff";
+  c.fillRect((w + 1) * res, 0, res * 2, h * res);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.magFilter = THREE.NearestFilter;
   map.anisotropy = 4;
-  map.repeat.set(1 / w, 1 / h);
-  map.offset.set(0.5, 0.5);
+  map.repeat.set(1 / across, 1 / h);
+  map.offset.set(w / 2 / across, 0.5);
   const g = pixelGeometry(rows, letters, depth, bevel);
   const pos = g.attributes.position;
   const nor = g.attributes.normal;
-  const tint = new Float32Array(pos.count * 3);
+  const uv = g.attributes.uv;
+  const tint = new Float32Array(pos.count * 3).fill(1);
   const col = new THREE.Color();
+  const flat = g.groups.filter((p) => p.materialIndex === 0);
   for (let i = 0; i < pos.count; i++) {
+    if (flat.some((p) => i >= p.start && i < p.start + p.count)) continue;
+    uv.setXY(i, w / 2 + 2, 0);
     const px = pos.getX(i) + w / 2 - nor.getX(i) * 0.45;
     const py = h / 2 - pos.getY(i) + nor.getY(i) * 0.45;
     let best = "#";
@@ -131,8 +138,8 @@ export function pixelObject(art: { rows: string[]; ramps: Record<string, [string
     tint.set([col.r, col.g, col.b], i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(tint, 3));
-  const base = { metalness, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 };
-  const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial({ ...base, map }), new THREE.MeshPhysicalMaterial({ ...base, vertexColors: true })]);
+  g.clearGroups();
+  const mesh = new THREE.Mesh(g, gloss(metalness, 0.32, 0.6, 0.2, map));
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }
@@ -172,12 +179,48 @@ export class Voxels {
       if (x * x + y * y + z * z <= r * r) this.put(cx + x, cy + y, cz + z, c(cx + x, cy + y, cz + z));
     }
   }
+  outside() {
+    const low = [255, 255, 255];
+    const top = [0, 0, 0];
+    for (const id of this.cells.keys()) {
+      [Math.floor(id / 65536), Math.floor((id % 65536) / 256), id % 256].forEach((v, i) => {
+        low[i] = Math.min(low[i], v - 1);
+        top[i] = Math.max(top[i], v + 1);
+      });
+    }
+    const [w, h, d] = [0, 1, 2].map((i) => top[i] - low[i] + 1);
+    const seen = new Uint8Array(w * h * d);
+    const heap = new Int32Array(w * h * d);
+    let n = 1;
+    seen[0] = 1;
+    while (n) {
+      const at = heap[--n];
+      const z = at % d;
+      const y = Math.floor(at / d) % h;
+      const x = Math.floor(at / d / h);
+      const visit = (a: number, b: number, c: number) => {
+        if (a < 0 || b < 0 || c < 0 || a >= w || b >= h || c >= d) return;
+        const to = (a * h + b) * d + c;
+        if (seen[to] || this.cells.has((a + low[0]) * 65536 + (b + low[1]) * 256 + c + low[2])) return;
+        seen[to] = 1;
+        heap[n++] = to;
+      };
+      visit(x + 1, y, z);
+      visit(x - 1, y, z);
+      visit(x, y + 1, z);
+      visit(x, y - 1, z);
+      visit(x, y, z + 1);
+      visit(x, y, z - 1);
+    }
+    return (x: number, y: number, z: number) => seen[((x + 128 - low[0]) * h + y + 128 - low[1]) * d + z + 128 - low[2]] === 1;
+  }
   mesh(size: number, glowing: string[] = []) {
+    const open = this.outside();
     const pos: number[] = [];
     const nor: number[] = [];
     const col: number[] = [];
     const index: number[] = [];
-    const lamp: number[] = [];
+    const lit: number[] = [];
     const c = new THREE.Color();
     for (const [id, tone] of this.cells) {
       const x = Math.floor(id / 65536) - 128;
@@ -186,7 +229,7 @@ export class Voxels {
       const glow = glowing.includes(tone);
       c.set(tone);
       for (const { n, u, v, light } of SIDES) {
-        if (this.has(x + n[0], y + n[1], z + n[2])) continue;
+        if (!open(x + n[0], y + n[1], z + n[2])) continue;
         const o = pos.length / 3;
         const ao: number[] = [];
         for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
@@ -200,7 +243,7 @@ export class Voxels {
           nor.push(...n);
           col.push(c.r * m, c.g * m, c.b * m);
         }
-        const into = glow ? lamp : index;
+        const into = glow ? lit : index;
         if (ao[0] + ao[2] > ao[1] + ao[3]) into.push(o, o + 1, o + 2, o, o + 2, o + 3);
         else into.push(o + 1, o + 2, o + 3, o + 1, o + 3, o);
       }
@@ -209,10 +252,12 @@ export class Voxels {
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-    g.setIndex([...index, ...lamp]);
-    g.addGroup(0, index.length, 0);
-    g.addGroup(index.length, lamp.length, 1);
-    const mesh = new THREE.Mesh(g, [new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })]);
+    g.setIndex([...index, ...lit]);
+    if (lit.length) {
+      g.addGroup(0, index.length, 0);
+      g.addGroup(index.length, lit.length, 1);
+    }
+    const mesh = new THREE.Mesh(g, lit.length ? [matte, lamp] : matte);
     mesh.castShadow = mesh.receiveShadow = true;
     return mesh;
   }

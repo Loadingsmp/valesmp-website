@@ -3,13 +3,13 @@ import { calm } from "./calm";
 export function flyToCart(from: HTMLElement | null) {
   const goal = [...document.querySelectorAll<HTMLElement>("[data-cart]")].find((e) => e.getBoundingClientRect().width > 0);
   const art = from?.querySelector("canvas");
-  if (!goal || !art || !art.width || calm()) return;
+  if (!goal || !art || calm()) return;
   const a = art.getBoundingClientRect();
   const b = goal.getBoundingClientRect();
   const copy = document.createElement("canvas");
-  copy.width = art.width;
-  copy.height = art.height;
-  copy.getContext("2d")!.drawImage(art, 0, 0);
+  copy.width = Math.round(a.width);
+  copy.height = Math.round(a.height);
+  copy.getContext("2d")!.drawImage(art, 0, 0, copy.width, copy.height);
   Object.assign(copy.style, { position: "fixed", left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, zIndex: "80", pointerEvents: "none" });
   document.body.appendChild(copy);
   const dx = b.left + b.width / 2 - a.left - a.width / 2;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { CartProvider } from "@/lib/cart";
 import { ShopProvider, useShop } from "@/lib/shop";
@@ -6,6 +6,8 @@ import Login from "@/components/Login";
 import Prefs from "@/components/Prefs";
 import { calm } from "@/lib/calm";
 import { api, testKey, type StoreConfig } from "@/lib/api";
+import { SPAWNERS } from "@/lib/catalog";
+import { warm } from "@/lib/three";
 import Loader from "@/components/Loader";
 import Picker from "@/components/Picker";
 import Header from "@/components/Header";
@@ -47,6 +49,7 @@ export default function App() {
   const [at, setAt] = useState<Page>(page);
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false);
+  const [below, setBelow] = useState(false);
   const [wipe, setWipe] = useState<Wipe | null>(null);
 
   const go = useCallback((to: Page) => {
@@ -65,6 +68,20 @@ export default function App() {
     document.title = at === "survival" ? "Survival shop | ValeSMP Store" : "ValeSMP Store";
   }, [at]);
 
+  useEffect(() => {
+    if (loading) return;
+    const later = setTimeout(() => {
+      if (at === "pick") return void warm([["hero", "hero"]]).catch(() => undefined);
+      warm([["rank", "premium"], ["rank", "ultimate"], ["rank", "eternal"], ["rank", "vale"], ["show", "common"], ["stage", SPAWNERS.find((x) => x.mob === "panda")!.head], ["arrive", "arrive"]]).catch(() => undefined);
+    }, 700);
+    return () => clearTimeout(later);
+  }, [loading, at]);
+
+  const finish = useCallback(() => {
+    setLoading(false);
+    startTransition(() => setBelow(true));
+  }, []);
+
   const open = (r: DOMRect) => setWipe({ top: r.top, right: innerWidth - r.right, bottom: innerHeight - r.bottom, left: r.left });
 
   return (
@@ -78,13 +95,17 @@ export default function App() {
             <Header onBack={() => go("pick")} />
             <main>
               <Hero />
-              <Ranks />
-              <Keys />
-              <Spawners />
-              <Delivery />
-              <Faq />
+              {below && (
+                <>
+                  <Ranks />
+                  <Keys />
+                  <Spawners />
+                  <Delivery />
+                  <Faq />
+                </>
+              )}
             </main>
-            <Footer onBack={() => go("pick")} />
+            {below && <Footer onBack={() => go("pick")} />}
           </>
         ) : null}
         <CartDrawer />
@@ -101,14 +122,16 @@ export default function App() {
               transition={{ duration: 0.6, ease: [0.7, 0, 0.2, 1], opacity: { duration: 0.12 } }}
               onAnimationComplete={(d) => {
                 if (typeof d === "object" && (d as { opacity?: number }).opacity === 1 && at === "pick") {
+                  setBelow(false);
                   go("survival");
                   requestAnimationFrame(() => requestAnimationFrame(() => setWipe(null)));
+                  setTimeout(() => startTransition(() => setBelow(true)), 750);
                 }
               }}
             />
           )}
         </AnimatePresence>
-        {loading && <Loader onReveal={() => setReady(true)} onDone={() => setLoading(false)} />}
+        {loading && <Loader shop={at === "survival"} onReveal={() => setReady(true)} onDone={finish} />}
       </CartProvider>
       </ShopProvider>
     </MotionConfig>

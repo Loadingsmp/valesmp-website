@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { calm } from "@/lib/calm";
-import { engine } from "@/lib/three";
+import { warm } from "@/lib/three";
 import { languageReady, useShop } from "@/lib/shop";
+import { PLAN, TILE, sprite } from "@/lib/blocks";
 
-const SHADES = ["#1c1d21", "#18191d", "#202126"];
 const SEEN = "valesmp-loaded";
+const FALL = 0.34;
+const HIGH = 44;
+const ORDER = PLAN.map((b, i) => ({ ...b, i })).sort((a, b) => a.x + a.z + a.y - b.x - b.z - b.y || a.y - b.y);
 
 function image(src: string) {
   return new Promise<void>((done) => {
@@ -14,112 +17,96 @@ function image(src: string) {
   });
 }
 
-function jobs() {
+function jobs(shop: boolean) {
   return [
     document.fonts.load("800 48px Onest").then(() => undefined),
     document.fonts.load("500 16px Onest").then(() => undefined),
-    image("/brand/logo.webp"),
     image("/art/logo.png"),
-    engine().then((m) => new Promise<void>((r) => requestAnimationFrame(() => { m.prepare(); r(); }))),
     languageReady.then(() => undefined),
-    image("/ranks/vale.png"),
-    image("/ranks/letters.png"),
-  ].map((p) => Promise.race([p.catch(() => undefined), new Promise<void>((r) => setTimeout(r, 6000))]));
+    warm(shop ? [["hero", "hero"]] : [["island", "island"], ["swords", "swords"], ["bed", "bed"]]),
+  ].map((p) => Promise.race([p.catch(() => undefined), new Promise<void>((r) => setTimeout(r, 9000))]));
 }
 
-export default function Loader({ onReveal, onDone }: { onReveal: () => void; onDone: () => void }) {
+export default function Loader({ shop, onReveal, onDone }: { shop: boolean; onReveal: () => void; onDone: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [shown, setShown] = useState(0);
   const { t } = useShop();
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     const quiet = calm();
-    const again = sessionStorage.getItem(SEEN) === "1";
-    const least = quiet || again ? 500 : 1900;
-    const work = jobs();
+    const least = quiet ? 0.2 : sessionStorage.getItem(SEEN) === "1" ? 0.65 : 1.5;
+    const work = jobs(shop);
     let done = 0;
     work.forEach((p) => p.then(() => done++));
     const el = canvas.current!;
     const ctx = el.getContext("2d")!;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    let cell = 0;
-    let cells: { x: number; y: number; at: number; shade: string }[] = [];
-    const layout = () => {
-      el.width = innerWidth * dpr;
-      el.height = innerHeight * dpr;
-      cell = Math.round((innerWidth < 768 ? 44 : 64) * dpr);
-      const cols = Math.ceil(el.width / cell / 2) + 1;
-      const rows = Math.ceil(el.height / cell / 2) + 1;
-      const far = Math.hypot(cols, rows);
-      cells = [];
-      for (let y = -rows; y < rows; y++) for (let x = -cols; x < cols; x++) {
-        const noise = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
-        cells.push({ x: el.width / 2 + x * cell, y: el.height / 2 + y * cell, at: (Math.hypot(x + 0.5, y + 0.5) / far) * 0.86 + noise * 0.12, shade: SHADES[Math.floor(noise * 3)] });
-      }
-    };
-    layout();
-    window.addEventListener("resize", layout);
-    const start = performance.now();
-    let value = 0;
-    let out = 0;
+    const zoom = Math.max(2, Math.round((el.clientWidth / 112) * Math.min(2, window.devicePixelRatio || 1)));
+    el.width = 112 * zoom;
+    el.height = 136 * zoom;
+    ctx.imageSmoothingEnabled = false;
+    const art = PLAN.map((b, i) => sprite(b.tone, i));
+    const born = PLAN.map(() => -1);
     let raf = 0;
-    let revealed = false;
-    let last = start;
+    let out = 0;
+    let shift = 0;
+    let pull = 0;
+    let value = 0;
+    let last = performance.now();
+    const start = last;
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.04, (now - last) / 1000);
       last = now;
-      const goal = Math.min(done / work.length, (now - start) / least);
-      value = Math.min(1, value + Math.max(0, goal - value) * (1 - Math.exp(-dt * 9)) + (goal >= 1 ? dt * 0.35 : 0));
-      setShown(Math.min(100, Math.floor(value * 100 + 0.001)));
+      const time = (now - start) / 1000;
+      value = Math.min(value + dt / least, 0.12 + (done / work.length) * 0.88);
+      const count = Math.floor(value * PLAN.length + 0.001);
+      PLAN.forEach((b, i) => {
+        if (i >= count || born[i] >= 0) return;
+        born[i] = time;
+        if (b.tone === "gift") born[i] += 0.1;
+      });
+      born.forEach((b, i) => {
+        if (b > 0 && time - b >= FALL && time - dt - b < FALL) pull += PLAN[i].tone === "gift" ? 34 : 7;
+      });
+      pull += (-shift * 260 - pull * 17) * dt;
+      shift += pull * dt;
       ctx.clearRect(0, 0, el.width, el.height);
-      if (value >= 1) {
-        if (!revealed) {
-          revealed = true;
-          sessionStorage.setItem(SEEN, "1");
-          setLeaving(true);
-          onReveal();
-        }
-        out += dt / (quiet ? 0.3 : 0.85);
+      const sway = shift + Math.sin(time * 2.2) * 0.9;
+      for (const b of ORDER) {
+        const age = time - born[b.i];
+        if (born[b.i] < 0 || age < 0) continue;
+        const k = quiet ? 1 : Math.min(1, age / FALL);
+        ctx.globalAlpha = Math.min(1, k * 7);
+        const x = 48 + (b.x - b.z) * 8;
+        const y = 66 + (b.x + b.z) * 4 - b.y * 8 + sway - (1 - k * k) * HIGH;
+        ctx.drawImage(art[b.i], Math.round(x * zoom), Math.round(y * zoom), TILE * zoom, TILE * zoom);
       }
-      const gap = Math.max(1, Math.round(1.5 * dpr));
-      for (const c of cells) {
-        const gone = Math.min(1, Math.max(0, (out * 1.25 - c.at) / 0.22));
-        if (gone >= 1) continue;
-        const size = (cell + 1) * (1 - gone * gone);
-        const o = (cell - size) / 2;
-        ctx.fillStyle = "#0a0a0c";
-        ctx.fillRect(c.x + o, c.y + o, size, size);
-        const fill = Math.min(1, Math.max(0, (value * 1.04 - c.at) / 0.05));
-        if (fill > 0) {
-          const inner = (cell - gap * 2) * fill * (1 - gone);
-          const p = (cell - inner) / 2;
-          const age = (value * 1.04 - c.at) / 0.16;
-          ctx.fillStyle = age < 1 && value < 1 ? "#35d32f" : c.shade;
-          ctx.globalAlpha = age < 1 && value < 1 ? 1 - age * 0.75 : 1;
-          ctx.fillRect(c.x + p, c.y + p, inner, inner);
-          ctx.globalAlpha = 1;
-        }
+      ctx.globalAlpha = 1;
+      const landed = born[PLAN.length - 1] >= 0 && time - born[PLAN.length - 1] > FALL + (quiet ? 0 : 0.3);
+      if (!out && landed && done === work.length) {
+        out = now;
+        sessionStorage.setItem(SEEN, "1");
+        setLeaving(true);
+        onReveal();
       }
-      if (out < 1.02) raf = requestAnimationFrame(tick);
-      else onDone();
+      if (out && now - out > 950) return onDone();
+      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", layout);
-    };
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[100]" role="progressbar" aria-valuenow={shown} aria-label={t("loading")}>
-      <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
-      <div className={`absolute inset-0 flex flex-col items-center justify-center transition duration-300 ${leaving ? "scale-95 opacity-0" : ""}`}>
-        <img src="/brand/logo.webp" alt="ValeSMP" className="w-[260px] md:w-[400px]" />
-      </div>
-      <div className={`absolute inset-x-6 bottom-5 flex items-end justify-between transition duration-300 md:inset-x-10 md:bottom-8 ${leaving ? "translate-y-6 opacity-0" : ""}`}>
-        <span className="pb-2 text-[15px] font-medium text-soft">{t("loading")}</span>
-        <span className="text-[72px] font-extrabold leading-none tracking-[-0.05em] tabular-nums md:text-[128px]">{shown}<span className="text-soft">%</span></span>
+    <div
+      role="progressbar"
+      aria-label={t("loading")}
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#1f6fff] ${leaving ? "pointer-events-none" : ""}`}
+      style={shop
+        ? { transition: "opacity 0.45s ease-out", opacity: leaving ? 0 : 1 }
+        : { transition: "transform 0.9s cubic-bezier(0.76,0,0.24,1), border-radius 0.5s", transform: leaving ? "translateY(-101%)" : "none", borderRadius: leaving ? "0 0 56px 56px" : 0 }}
+    >
+      <div className="flex flex-col items-center" style={{ transition: "transform 0.6s cubic-bezier(0.22,1,0.36,1)", transform: leaving ? (shop ? "scale(1.12)" : "translateY(18vh)") : "none" }}>
+        <canvas ref={canvas} aria-hidden className="pixel w-[336px] md:w-[448px]" />
+        <img src="/art/logo.png" alt="ValeSMP" width={134} height={68} className="pixel -mt-5 h-auto w-[268px]" />
       </div>
     </div>
   );

@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { boxes, headGeometry, pixelObject } from "./geometry";
 import { KEY_ART, SWORD } from "./masks";
 import { buildBed, buildEternal, buildIsland, buildLanding, buildPremium, buildUltimate, buildVale, smoke, snowfall } from "./world";
+import { board } from "./stage";
+import { fabric, crowd, gloss, tinted } from "./paint";
 import { STEVE, skinUrl } from "@/lib/skin";
 
 export type Look = { x: number; y: number };
@@ -28,8 +30,8 @@ export function key(id: string): Model {
   root.add(once(`key-${id}`, () => pixelObject(art, 2.6, art.metal, 0.22)).clone());
   let animate: Model["animate"];
   if (art.gem !== "none") {
-    const g = once(`stone-${id}`, () => (art.gem === "spin" ? new THREE.OctahedronGeometry(1.75, 0) : new THREE.BoxGeometry(3.1, 3.1, 1.2)));
-    const m = once(`stone-mat-${id}`, () => new THREE.MeshPhysicalMaterial({ color: art.stone, roughness: 0.08, clearcoat: 1, emissive: art.stone, emissiveIntensity: 0.3, flatShading: true }));
+    const g = once(`stone-${id}`, () => tinted(art.gem === "spin" ? new THREE.OctahedronGeometry(1.75, 0) : new THREE.BoxGeometry(3.1, 3.1, 1.2), art.stone));
+    const m = once(`stone-mat-${id}`, () => gloss(0, 0.08, 1, 0, undefined, art.stone));
     const stone = new THREE.Mesh(g, m);
     stone.position.y = art.rows.length / 2 - (art.gem === "spin" ? 6.5 : 6);
     root.add(stone);
@@ -49,15 +51,17 @@ const cage = () => once("cage", () => {
     list.push([f, 0, o, 0.5, 13.6, 0.55], [f, o, 0, 0.5, 0.55, 13.6]);
     list.push([o, f, 0, 0.55, 0.5, 13.6], [0, f, o, 13.6, 0.5, 0.55]);
   }
-  return boxes(list);
+  return tinted(boxes(list), "#4d6380");
 });
-
-const loader = new THREE.TextureLoader();
 
 async function fetchSkin(head: string) {
   for (let i = 0; i < 4; i++) {
     try {
-      const t = await loader.loadAsync(skinUrl(head, i));
+      const answer = await fetch(skinUrl(head, i));
+      if (!answer.ok) throw new Error(String(answer.status));
+      const t = new THREE.Texture(await createImageBitmap(await answer.blob(), { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" }));
+      t.flipY = false;
+      t.needsUpdate = true;
       t.magFilter = THREE.NearestFilter;
       t.minFilter = THREE.NearestFilter;
       t.generateMipmaps = false;
@@ -79,10 +83,10 @@ export function skin(head: string) {
 
 function headOf(map: THREE.Texture) {
   const g = new THREE.Group();
-  const h = (map.image as HTMLImageElement).height;
-  const lit = { map, roughness: 0.85, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: 0.28 };
-  const a = new THREE.Mesh(headGeometry(8.6, 0, h), new THREE.MeshStandardMaterial(lit));
-  const b = new THREE.Mesh(headGeometry(9.3, 32, h), new THREE.MeshStandardMaterial({ ...lit, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
+  const h = (map.image as ImageBitmap).height;
+  const skin = fabric(map);
+  const a = new THREE.Mesh(tinted(headGeometry(8.6, 0, h), "#ffffff", 1.22), skin);
+  const b = new THREE.Mesh(tinted(headGeometry(9.3, 32, h), "#ffffff", 1.22), skin);
   a.castShadow = true;
   g.add(a, b);
   return g;
@@ -90,7 +94,7 @@ function headOf(map: THREE.Texture) {
 
 export function spawner(head: string, stage = false): Model {
   const root = new THREE.Group();
-  const bars = new THREE.Mesh(cage(), once("cage-mat", () => new THREE.MeshPhysicalMaterial({ color: "#4d6380", metalness: 0.3, roughness: 0.4, clearcoat: 0.5 })));
+  const bars = new THREE.Mesh(cage(), once("cage-mat", () => gloss(0.3, 0.4, 0.5, 0)));
   bars.castShadow = bars.receiveShadow = true;
   root.add(bars);
   const spin = new THREE.Group();
@@ -110,14 +114,9 @@ export function spawner(head: string, stage = false): Model {
   };
   set(head);
   const n = 34;
-  const fire = stage ? new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#ffffff" }), n) : null;
+  const fire = stage ? crowd(n, 1, ["#ffd84a", "#ff9a2e", "#ff5a2e"]) : null;
   const m = new THREE.Matrix4();
-  if (fire) {
-    ["#ffd84a", "#ff9a2e", "#ff5a2e"].forEach((c, k) => {
-      for (let i = k; i < n; i += 3) fire.setColorAt(i, new THREE.Color(c));
-    });
-    root.add(fire);
-  }
+  if (fire) root.add(fire);
   let turn = 0;
   let speed = 0.6;
   return {
@@ -207,30 +206,27 @@ function limb(u: number, v: number, w: number, h: number, d: number, grow: numbe
 }
 
 function slim(map: THREE.Texture) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 64;
-  const x = c.getContext("2d", { willReadFrequently: true })!;
-  x.drawImage(map.image as HTMLImageElement, 0, 0);
-  return x.getImageData(54, 20, 1, 1).data[3] === 0;
+  const x = board(64, 64).getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D;
+  x.drawImage(map.image as ImageBitmap, 0, 0);
+  return x.getImageData(54, 43, 1, 1).data[3] === 0;
 }
 
 function person(map: THREE.Texture) {
   const root = new THREE.Group();
-  const old = (map.image as HTMLImageElement).height < 64;
+  const old = (map.image as ImageBitmap).height < 64;
   const thin = !old && slim(map);
-  const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.9 });
-  const over = new THREE.MeshStandardMaterial({ map, roughness: 0.9, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
+  const wear = fabric(map);
   const part = (id: keyof typeof BODY, x: number, y: number, drop: number) => {
     const [u, v, w, h, d, ou, ov] = BODY[old && id === "armL" ? "armR" : old && id === "legL" ? "legR" : id];
     const wide = thin && id.startsWith("arm") ? 3 : w;
     const hold = new THREE.Group();
     hold.position.set(x, y, 0);
-    const a = new THREE.Mesh(limb(u, v, w, h, d, 0, wide), mat);
+    const a = new THREE.Mesh(tinted(limb(u, v, w, h, d, 0, wide)), wear);
     a.position.y = drop;
     a.castShadow = a.receiveShadow = true;
     hold.add(a);
     if (!old || id === "head") {
-      const b = new THREE.Mesh(limb(ou, ov, w, h, d, id === "head" ? 0.9 : 0.5, wide), over);
+      const b = new THREE.Mesh(tinted(limb(ou, ov, w, h, d, id === "head" ? 0.9 : 0.5, wide)), wear);
       b.position.y = drop;
       hold.add(b);
     }
@@ -257,7 +253,7 @@ function cloak(map: THREE.Texture) {
   const g = limb(0, 0, 10, 16, 1, 0);
   const s = g.attributes.uv as THREE.BufferAttribute;
   for (let i = 0; i < s.count; i++) s.setY(i, 1 - (1 - s.getY(i)) * 2);
-  const cloth = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, roughness: 0.9, transparent: true, alphaTest: 0.3 }));
+  const cloth = new THREE.Mesh(tinted(g), fabric(map));
   cloth.rotation.y = Math.PI;
   cloth.position.set(0, -8, -0.5);
   cloth.castShadow = true;
@@ -298,9 +294,7 @@ const DUST: Record<string, string[]> = {
 };
 
 function dust(colours: string[], n: number, rise: number, size: number) {
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), n);
-  mesh.frustumCulled = false;
-  for (let i = 0; i < n; i++) mesh.setColorAt(i, new THREE.Color(colours[i % colours.length]));
+  const mesh = crowd(n, 1, colours);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
@@ -488,9 +482,7 @@ export function arrive(): Model {
     return hold;
   });
   const n = 30;
-  const burst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), n);
-  burst.frustumCulled = false;
-  for (let i = 0; i < n; i++) burst.setColorAt(i, new THREE.Color(["#ffd84a", "#ffffff", "#5ee04a"][i % 3]));
+  const burst = crowd(n, 1, ["#ffd84a", "#ffffff", "#5ee04a"]);
   root.add(burst);
   const m = new THREE.Matrix4();
   const model: Model = {
