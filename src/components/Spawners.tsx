@@ -60,7 +60,7 @@ export default function Spawners() {
               <input id="packs" type="range" min={1} max={item.max} value={n} onChange={(e) => setN(Number(e.target.value))} aria-valuetext={String(n * item.unit)} className="slide mt-2" style={{ "--at": `${((n - 1) / (item.max - 1)) * 100}%` } as CSSProperties} />
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <Roll value={price(item.cents, n)} className="text-[40px] font-extrabold leading-[1.1] tracking-[-0.05em] md:text-[48px]" />
+              <Roll value={price(item, n)} className="text-[40px] font-extrabold leading-[1.1] tracking-[-0.05em] md:text-[48px]" />
               <button className="pill pill-white h-16 flex-1 text-[18px]" onClick={() => { add(item, n); setSpin((s) => s + 1); flyToCart(stage.current); }}>
                 <Plus size={19} strokeWidth={2.8} /> {t("add")}
               </button>

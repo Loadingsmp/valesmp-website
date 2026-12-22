@@ -8,8 +8,8 @@ export const CATEGORIES = [
   { id: "keys", name: "Crate Keys", blurb: "Keys go straight to your /keys balance. Every crate lets you pick your reward." },
 ];
 
-const rank = (id, name, cents, group, tier, colour, deep, dark, perks) => ({
-  id, category: "ranks", name: `${name} Rank`, short: name, cents, unit: 1, max: 1, tier, colour, deep, dark, days: RANK_DAYS, perks,
+const rank = (id, name, cents, usd, group, tier, colour, deep, dark, perks) => ({
+  id, category: "ranks", name: `${name} Rank`, short: name, cents, usd, unit: 1, max: 1, tier, colour, deep, dark, days: RANK_DAYS, perks,
   commands: [`lp user %player% parent addtemp ${group} ${RANK_DAYS}d accumulate`],
 });
 
@@ -21,10 +21,10 @@ const perks = (name, homes, slots, coins, kits, inside) => [
 ];
 
 export const RANKS = [
-  rank("rank-premium", "Premium", 599, "premium", 1, "#22CFE6", "#0FA3BE", "#0B5E70", perks("Premium", 7, 8, 60, 2, "netherite gear, 21 totems")),
-  rank("rank-ultimate", "Ultimate", 999, "ultimate", 2, "#FF8A14", "#F07A0C", "#97430A", perks("Ultimate", 9, 10, 120, 3, "netherite gear, 21 totems")),
-  rank("rank-eternal", "Eternal", 1499, "eternal", 3, "#B4B0FF", "#7C74F0", "#3F3899", perks("Eternal", 12, 12, 180, 4, "netherite gear, 21 totems")),
-  rank("rank-vale", "Vale", 2299, "vale", 4, "#B2FF1C", "#5FB512", "#2C6408", perks("Vale", 15, 14, 240, 5, "full netherite set, 21 totems")),
+  rank("rank-premium", "Premium", 629, 799, "premium", 1, "#22CFE6", "#0FA3BE", "#0B5E70", perks("Premium", 7, 8, 60, 2, "netherite gear, 21 totems")),
+  rank("rank-ultimate", "Ultimate", 999, 1299, "ultimate", 2, "#FF8A14", "#F07A0C", "#97430A", perks("Ultimate", 9, 10, 120, 3, "netherite gear, 21 totems")),
+  rank("rank-eternal", "Eternal", 1549, 1999, "eternal", 3, "#B4B0FF", "#7C74F0", "#3F3899", perks("Eternal", 12, 12, 180, 4, "netherite gear, 21 totems")),
+  rank("rank-vale", "Vale", 2349, 2999, "vale", 4, "#B2FF1C", "#5FB512", "#2C6408", perks("Vale", 15, 14, 240, 5, "full netherite set, 21 totems")),
 ];
 
 const spawner = (mob, name, cents, perHour, drops, head) => ({

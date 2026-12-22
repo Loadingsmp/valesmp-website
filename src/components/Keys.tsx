@@ -71,7 +71,7 @@ export default function Keys() {
           <div className="flex flex-col gap-4 rounded-[28px] bg-black/15 p-4 md:w-[380px] md:p-5">
             <div className="flex items-center justify-between gap-3">
               <span>
-                <Roll value={price(item.cents, n)} className="text-[32px] font-extrabold leading-tight tracking-[-0.045em] md:text-[38px]" />
+                <Roll value={price(item, n)} className="text-[32px] font-extrabold leading-tight tracking-[-0.045em] md:text-[38px]" />
                 <span className="block text-[14px] font-medium">{t("amount", { n: n * item.unit })}</span>
               </span>
               <Stepper value={n} max={item.max} onChange={(v) => setCounts({ ...counts, [item.id]: v })} label={item.name} tone="tint" />

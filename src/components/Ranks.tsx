@@ -53,7 +53,7 @@ function Panel({ item, stage }: { item: Item; stage: React.RefObject<HTMLElement
   return (
     <div className="flex min-h-0 flex-1 flex-col rounded-[26px] bg-page p-5 md:rounded-[32px] md:p-7">
       <div className="flex flex-wrap items-baseline gap-x-2.5">
-        <Roll value={price(item.cents)} className="text-[48px] font-extrabold leading-[1.1] tracking-[-0.05em] md:text-[56px]" />
+        <Roll value={price(item)} className="text-[48px] font-extrabold leading-[1.1] tracking-[-0.05em] md:text-[56px]" />
         <span className="whitespace-nowrap text-[16px] font-medium text-soft">{t("days", { n: item.days! })}</span>
       </div>
       <div className="flex flex-1 flex-col py-6"><Perks item={item} /></div>
@@ -104,8 +104,8 @@ function RankCard({ item, on, wide, onPick }: { item: Item; on: boolean; wide: b
       </div>
       {wide && !on && (
         <>
-          <span className="absolute inset-x-0 bottom-9 text-center text-[26px] font-extrabold tracking-[-0.04em]">{price(item.cents)}</span>
-          <button className="absolute inset-0 rounded-[44px] !outline-offset-[-6px]" aria-label={`${item.name}, ${price(item.cents)}`} onClick={onPick} />
+          <span className="absolute inset-x-0 bottom-9 text-center text-[26px] font-extrabold tracking-[-0.04em]">{price(item)}</span>
+          <button className="absolute inset-0 rounded-[44px] !outline-offset-[-6px]" aria-label={`${item.name}, ${price(item)}`} onClick={onPick} />
         </>
       )}
       {wide ? (

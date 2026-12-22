@@ -46,6 +46,8 @@ function person(): Profile | null {
   }
 }
 
+type Priced = { cents: number; usd?: number };
+
 type Shop = {
   t: (word: Word, values?: Record<string, string | number>) => string;
   mob: (item: Item) => { name: string; drops: string };
@@ -54,9 +56,9 @@ type Shop = {
   currency: string;
   setCurrency: (c: string) => void;
   ready: (c: string) => boolean;
-  minor: (cents: number, quantity?: number) => number;
+  minor: (item: Priced, quantity?: number) => number;
   show: (minor: number) => string;
-  price: (cents: number, quantity?: number) => string;
+  price: (item: Priced, quantity?: number) => string;
   whole: (n: number) => string;
   reload: () => Promise<StoreConfig>;
   player: Profile | null;
@@ -119,7 +121,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     const digits = (M.CURRENCIES as Record<string, number>)[currency];
     const format = new Intl.NumberFormat(lang, { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: digits, maximumFractionDigits: digits });
     const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
-    const minor = (cents: number, quantity = 1) => (M.convert(cents, currency, rates) as number) * quantity;
+    const minor = (item: Priced, quantity = 1) => (M.convert(item, currency, rates) as number) * quantity;
     const show = (n: number) => format.format(n / 10 ** digits);
     return {
       t: (word, values = {}) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, String(v)), dict[0][word]),
@@ -136,7 +138,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       },
       ready: (c) => (M.rateOf(c, rates) as number) > 0,
       minor, show,
-      price: (cents, quantity = 1) => show(minor(cents, quantity)),
+      price: (item, quantity = 1) => show(minor(item, quantity)),
       whole: (n) => number.format(n),
       reload,
       player,

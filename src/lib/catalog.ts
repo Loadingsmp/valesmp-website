@@ -6,6 +6,7 @@ export type Item = {
   name: string;
   short: string;
   cents: number;
+  usd?: number;
   unit: number;
   max: number;
   tier?: number;

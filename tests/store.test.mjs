@@ -26,11 +26,13 @@ test("spawners cost what the price list says, per 100", () => {
   assert.equal(BY_ID["key-common"].cents, 100);
   assert.equal(BY_ID["key-spawner"].cents, 420);
   assert.equal(BASE, "GBP");
+  assert.deepEqual(ITEMS.filter((i) => i.category === "ranks").map((i) => convert(i, "USD", { USD: 1.5 })), [799, 1299, 1999, 2999]);
+  assert.equal(convert(BY_ID["rank-vale"], "GBP", {}), 2349);
 });
 
 test("orders are priced on the server, never from the client", () => {
   const p = priceOrder([{ id: "spawner-panda", quantity: 10, cents: 1 }, { id: "rank-vale", quantity: 1, price: 0 }]);
-  assert.equal(p.total, 1899 * 10 + 2299);
+  assert.equal(p.total, 1899 * 10 + 2349);
   assert.throws(() => priceOrder([]), /empty/);
   assert.throws(() => priceOrder([{ id: "nope", quantity: 1 }]), /no longer sold/);
   assert.throws(() => priceOrder([{ id: "rank-vale", quantity: 2 }]), /between 1 and 1/);
@@ -69,9 +71,9 @@ test("every currency adds up at PayPal", () => {
     assert.equal(u.amount.currency_code, code);
     if (digits === 0) assert.ok(!u.amount.value.includes("."), code);
   }
-  assert.equal(convert(2500, "HUF", rates), 8532);
-  assert.throws(() => convert(2500, "HUF", {}));
-  assert.throws(() => convert(2500, "XXX", { XXX: 1 }));
+  assert.equal(convert({ cents: 2500 }, "HUF", rates), 8532);
+  assert.throws(() => convert({ cents: 2500 }, "HUF", {}));
+  assert.throws(() => convert({ cents: 2500 }, "XXX", { XXX: 1 }));
 });
 
 test("intake signature matches the ValeCore format", () => {

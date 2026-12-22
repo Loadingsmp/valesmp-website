@@ -52,7 +52,7 @@ function Pay({ name, onDone, onError }: { name: string; onDone: (c: Capture) => 
   const { t, currency, minor, reload } = useShop();
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "off" | "busy">("loading");
-  const sum = lines.reduce((s, l) => s + minor(l.item.cents, l.quantity), 0);
+  const sum = lines.reduce((s, l) => s + minor(l.item, l.quantity), 0);
   const latest = useRef({ name, lines, sum, t });
   latest.current = { name, lines, sum, t };
   const say = (e: unknown) => onError(latest.current.t((e as Failure).data?.code || "eGeneric"));
@@ -190,7 +190,7 @@ export default function CartDrawer() {
                           <Thumb item={item} />
                           <div className="min-w-0 flex-1">
                             <p className="text-[17px] font-semibold leading-tight tracking-[-0.015em]">{title(item, quantity)}</p>
-                            <p className="mt-1 text-[15px] text-soft">{price(item.cents, quantity)}{item.days ? ` ${t("days", { n: item.days })}` : ""}</p>
+                            <p className="mt-1 text-[15px] text-soft">{price(item, quantity)}{item.days ? ` ${t("days", { n: item.days })}` : ""}</p>
                             {item.max > 1 && <div className="mt-2 flex"><Stepper value={quantity} max={item.max} onChange={(v) => set(item.id, v)} label={item.name} /></div>}
                           </div>
                           <button onClick={() => remove(item.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-soft transition hover:bg-lift hover:text-white" aria-label={`${t("remove")} ${item.name}`}><Trash2 size={18} strokeWidth={2.2} /></button>
@@ -212,11 +212,11 @@ export default function CartDrawer() {
                   )}
                   <div className="flex items-end justify-between border-t border-line pt-5">
                     <span className="pb-1.5 text-[18px] font-medium text-soft">{t("total")}</span>
-                    <Roll value={show(lines.reduce((s, l) => s + minor(l.item.cents, l.quantity), 0))} className="text-[44px] font-extrabold leading-[1.1] tracking-[-0.05em]" />
+                    <Roll value={show(lines.reduce((s, l) => s + minor(l.item, l.quantity), 0))} className="text-[44px] font-extrabold leading-[1.1] tracking-[-0.05em]" />
                   </div>
                   {error && <div role="alert" className="rounded-[20px] bg-[#3a1a1c] p-4 text-[15px] leading-snug text-[#ffb3b5]">{error}</div>}
                   {!enough ? (
-                    <p className="flex h-14 items-center justify-center rounded-full bg-lift text-[16px] font-semibold text-soft">{t("min", { price: price(MIN_ORDER_CENTS) })}</p>
+                    <p className="flex h-14 items-center justify-center rounded-full bg-lift text-[16px] font-semibold text-soft">{t("min", { price: price({ cents: MIN_ORDER_CENTS }) })}</p>
                   ) : !player ? (
                     <button className="pill pill-white h-14 w-full" onClick={() => setSheet("login")}>{t("loginPay")}</button>
                   ) : (
