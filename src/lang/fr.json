@@ -20,5 +20,6 @@
 "who":"Qui joue ?","whoText":"Pas besoin de mot de passe. Le pseudo nous dit seulement qui reçoit les objets.","name":"Pseudo Minecraft","tag":"Gamertag","bad":"2 à 16 lettres, chiffres ou _","missing":"Aucun joueur n'a ce pseudo. Vérifie l'orthographe.","checking":"Vérification","continue":"Continuer","logout":"Déconnexion",
 "prefs":"Langue et devise","language":"Langue","currency":"Devise","rate":"Les prix sont fixés en livres sterling et convertis au taux du jour.",
 "eGeneric":"Quelque chose a mal tourné. Réessaie.","eStart":"Le paiement n'a pas pu démarrer. Réessaie dans une minute.",
-"loading":"Chargement de la boutique"
+"loading":"Chargement de la boutique",
+  "s2dP":"Dans la devise de ton choix.","a5P":"Avec PayPal, ou par carte bancaire via PayPal là où PayPal le propose. Tu paies dans la devise choisie ici.","a6P":"Ouvre un ticket sur notre Discord avec ton pseudo Minecraft et le numéro de commande PayPal de ton reçu.","legalP":"Ce n'est pas un produit officiel Minecraft. Non approuvé par Mojang ou Microsoft, ni associé à eux. Les paiements sont traités par PayPal.","eDeclined":"Ton moyen de paiement a été refusé. Choisis-en un autre.","eCapture":"PayPal n'a pas pu terminer le paiement. Réessaie, tu ne seras pas débité deux fois.","eStale":"Le taux de change vient de changer. Vérifie le nouveau total et paie à nouveau.","ePending":"PayPal vérifie encore le paiement. Tes objets arrivent dès que c'est fait."
 }

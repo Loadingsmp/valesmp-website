@@ -20,5 +20,6 @@
 "who":"Wie speelt er?","whoText":"Geen wachtwoord nodig. De naam zegt ons alleen wie de items krijgt.","name":"Minecraft-naam","tag":"Gamertag","bad":"2 tot 16 letters, cijfers of _","missing":"Geen speler heeft deze naam. Controleer de spelling.","checking":"Controleren","continue":"Doorgaan","logout":"Uitloggen",
 "prefs":"Taal en valuta","language":"Taal","currency":"Valuta","rate":"Prijzen zijn in Britse ponden en worden omgerekend tegen de dagkoers.",
 "eGeneric":"Er ging iets mis. Probeer het opnieuw.","eStart":"De betaling kon niet starten. Probeer het over een minuut opnieuw.",
-"loading":"Winkel laden"
+"loading":"Winkel laden",
+  "s2dP":"In de valuta die je kiest.","a5P":"Met PayPal, of met een bankpas of creditcard via PayPal waar PayPal dat aanbiedt. Je betaalt in de valuta die je hier kiest.","a6P":"Open een ticket op onze Discord met je Minecraft-naam en het PayPal-bestelnummer van je bon.","legalP":"Geen officieel Minecraft-product. Niet goedgekeurd door of verbonden met Mojang of Microsoft. Betalingen worden verwerkt door PayPal.","eDeclined":"Je betaalmethode is geweigerd. Kies een andere.","eCapture":"PayPal kon de betaling niet afronden. Probeer het opnieuw, je betaalt niet dubbel.","eStale":"De wisselkoers is net veranderd. Controleer het nieuwe totaal en betaal opnieuw.","ePending":"PayPal controleert de betaling nog. Je items komen zodra dat klaar is."
 }

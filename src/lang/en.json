@@ -20,5 +20,6 @@
 "who":"Who is playing?","whoText":"No password needed. The name only tells us who gets the items.","name":"Minecraft name","tag":"Gamertag","bad":"2 to 16 letters, numbers or _","missing":"No player has this name. Please check the spelling.","checking":"Checking","continue":"Continue","logout":"Log out",
 "prefs":"Language and currency","language":"Language","currency":"Currency","rate":"Prices are set in British pounds and converted at the daily rate.",
 "eGeneric":"Something went wrong. Please try again.","eStart":"The payment could not start. Please try again in a minute.",
-"loading":"Loading the store"
+"loading":"Loading the store",
+  "s2dP":"In the currency you choose.","a5P":"With PayPal, or with a debit or credit card through PayPal's checkout where PayPal offers it. You are charged in the currency you choose here.","a6P":"Open a ticket on our Discord with your Minecraft name and the PayPal order number from your receipt.","legalP":"Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Payments are processed by PayPal.","eDeclined":"Your payment method was declined. Please choose another one.","eCapture":"PayPal could not finish the payment. Please try again, you are not charged twice.","eStale":"The exchange rate just changed. Please check the new total and pay again.","ePending":"PayPal is still checking the payment. Your items arrive as soon as it is done."
 }

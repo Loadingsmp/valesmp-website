@@ -13,3 +13,16 @@ export function convert(item, code, rates) {
   if (!rate) throw new Error("This currency is not available right now.");
   return code === BASE ? item.cents : Math.max(1, Math.round((item.cents / 100) * rate * 10 ** CURRENCIES[code]));
 }
+
+export function fixed(minor, code) {
+  const digits = CURRENCIES[code];
+  return (minor / 10 ** digits).toFixed(digits);
+}
+
+export function localize(priced, code, rates) {
+  const lines = priced.lines.map((l) => {
+    const unit = convert(l.item, code, rates);
+    return { ...l, unit, minor: unit * l.quantity };
+  });
+  return { lines, code, total: lines.reduce((s, l) => s + l.minor, 0) };
+}

@@ -1,5 +1,6 @@
 import { USERNAME, shown } from "../shared/catalog.js";
 import { itemOf } from "./tebex.js";
+import { delivery } from "./paypal.js";
 import { send } from "./intake.js";
 import { alertEmbed, log, purchaseEmbed } from "./discord.js";
 
@@ -50,15 +51,9 @@ export function toDelivery(payment) {
 
 export const mayTest = (name, env = process.env) => String(env.TEBEX_TEST_NAMES || "").split(",").map((n) => n.trim().toLowerCase()).filter(Boolean).includes(name.toLowerCase());
 
-export async function fulfil(payment, deps = {}) {
-  const d = toDelivery(payment);
-  if (!d) return { paid: false };
+export async function hand(d, deps = {}) {
   const sender = deps.send || send;
   const logger = deps.log || log;
-  if (d.test && !mayTest(d.name, deps.env)) {
-    await logger(alertEmbed("Test payment ignored", `Player \`${d.name}\`, payment \`${d.payment}\`. Test payments only count for the names in TEBEX_TEST_NAMES. Switch the test mode off at Tebex when nobody is testing.`));
-    return { paid: true, ignored: true };
-  }
   if (d.unknown.length) await logger(alertEmbed("Hand these items out yourself", `Player \`${d.name}\`, payment \`${d.payment}\`: ${d.unknown.join(", ")}. The store does not know these packages.`));
   if (!d.lines.length) return { paid: true, unknown: true };
   const result = await sender({
@@ -68,5 +63,20 @@ export async function fulfil(payment, deps = {}) {
     lines: d.lines.map(({ item, amount, label, cents }) => ({ item, amount, label, cents })),
   });
   if (result.fresh) await logger(purchaseEmbed({ ...d, lines: d.lines.map((l) => l.shown), server: result.server }));
-  return { paid: true, fresh: result.fresh };
+  return { paid: true, queued: true, fresh: result.fresh, name: d.name, items: d.lines.map((l) => l.shown), order: d.payment };
+}
+
+export async function fulfil(payment, deps = {}) {
+  const d = toDelivery(payment);
+  if (!d) return { paid: false };
+  if (d.test && !mayTest(d.name, deps.env)) {
+    await (deps.log || log)(alertEmbed("Test payment ignored", `Player \`${d.name}\`, payment \`${d.payment}\`. Test payments only count for the names in TEBEX_TEST_NAMES. Switch the test mode off at Tebex when nobody is testing.`));
+    return { paid: true, ignored: true };
+  }
+  return hand(d, deps);
+}
+
+export async function fulfilOrder(mode, order, deps = {}) {
+  const d = delivery(mode, order);
+  return d ? hand(d, deps) : { paid: false, status: order?.status || "UNKNOWN" };
 }

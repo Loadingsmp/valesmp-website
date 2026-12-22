@@ -20,5 +20,6 @@
 "who":"Cine joacă?","whoText":"Nu ai nevoie de parolă. Numele ne spune doar cine primește obiectele.","name":"Nume Minecraft","tag":"Gamertag","bad":"Între 2 și 16 litere, cifre sau _","missing":"Niciun jucător nu are acest nume. Verifică scrierea.","checking":"Verificare","continue":"Continuă","logout":"Ieși",
 "prefs":"Limbă și monedă","language":"Limbă","currency":"Monedă","rate":"Prețurile sunt stabilite în lire sterline și convertite la cursul zilei.",
 "eGeneric":"Ceva nu a mers. Încearcă din nou.","eStart":"Plata nu a putut porni. Încearcă din nou peste un minut.",
-"loading":"Se încarcă magazinul"
+"loading":"Se încarcă magazinul",
+  "s2dP":"În moneda pe care o alegi.","a5P":"Cu PayPal sau cu cardul de debit ori de credit prin PayPal, acolo unde PayPal oferă asta. Plătești în moneda aleasă aici.","a6P":"Deschide un tichet pe Discordul nostru cu numele tău din Minecraft și numărul comenzii PayPal de pe chitanță.","legalP":"Nu este un produs oficial Minecraft. Nu este aprobat de Mojang sau Microsoft și nici asociat cu acestea. Plățile sunt procesate de PayPal.","eDeclined":"Metoda de plată a fost refuzată. Alege alta.","eCapture":"PayPal nu a putut finaliza plata. Încearcă din nou, nu plătești de două ori.","eStale":"Cursul tocmai s-a schimbat. Verifică noul total și plătește din nou.","ePending":"PayPal încă verifică plata. Obiectele ajung imediat ce termină."
 }

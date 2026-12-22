@@ -20,5 +20,6 @@
 "who":"Kto hrá?","whoText":"Heslo netreba. Meno nám len povie, kto veci dostane.","name":"Meno v Minecrafte","tag":"Gamertag","bad":"2 až 16 písmen, číslic alebo _","missing":"Žiadny hráč nemá toto meno. Skontroluj, ako je napísané.","checking":"Kontrola","continue":"Pokračovať","logout":"Odhlásiť sa",
 "prefs":"Jazyk a mena","language":"Jazyk","currency":"Mena","rate":"Ceny sú určené v britských librách a prepočítané denným kurzom.",
 "eGeneric":"Niečo sa pokazilo. Skús to znova.","eStart":"Platbu sa nepodarilo spustiť. Skús to znova o minútu.",
-"loading":"Načítava sa obchod"
+"loading":"Načítava sa obchod",
+  "s2dP":"V mene, ktorú si vyberieš.","a5P":"PayPalom alebo debetnou či kreditnou kartou cez PayPal tam, kde to PayPal ponúka. Platíš v mene, ktorú si tu zvolíš.","a6P":"Otvor ticket na našom Discorde so svojím menom z Minecraftu a číslom objednávky PayPal z potvrdenia.","legalP":"Nejde o oficiálny produkt Minecraft. Nie je schválený spoločnosťami Mojang ani Microsoft a nie je s nimi spojený. Platby spracúva PayPal.","eDeclined":"Platobná metóda bola zamietnutá. Vyber inú.","eCapture":"PayPal nemohol dokončiť platbu. Skús to znova, dvakrát nezaplatíš.","eStale":"Kurz sa práve zmenil. Skontroluj novú sumu a zaplať znova.","ePending":"PayPal platbu ešte kontroluje. Veci prídu, hneď ako skončí."
 }

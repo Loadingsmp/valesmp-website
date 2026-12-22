@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Trash2, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { useShop, type Word } from "@/lib/shop";
 import { MIN_ORDER_CENTS, type Item } from "@/lib/catalog";
-import { api, type Basket } from "@/lib/api";
+import { api, type Basket, type Capture } from "@/lib/api";
+import { loadPayPal } from "@/lib/paypal";
 import { loadTebex, openTebex, small } from "@/lib/tebex";
 import { DISCORD } from "@/lib/links";
 import { EASE, Roll } from "./Motion";
@@ -29,7 +30,7 @@ function Thumb({ item }: { item: Item }) {
   );
 }
 
-type Failure = Error & { data?: { code?: Word } };
+type Failure = Error & { data?: { code?: Word; retry?: boolean; stale?: boolean } };
 type Done = { name: string; items: string[] };
 
 const KEPT = "valesmp-order";
@@ -62,14 +63,90 @@ function Confetti() {
   );
 }
 
-function Pay({ name, items, onDone, onError }: { name: string; items: string[]; onDone: (d: Done) => void; onError: (m: string) => void }) {
+type PayProps = { name: string; items: string[]; onDone: (d: Done) => void; onError: (m: string) => void };
+
+function PayPal({ name, items, onDone, onError }: PayProps) {
+  const { lines } = useCart();
+  const { t, currency, minor, reload } = useShop();
+  const box = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<"loading" | "ready" | "off" | "busy">("loading");
+  const sum = lines.reduce((s, l) => s + minor(l.item, l.quantity), 0);
+  const latest = useRef({ name, lines, sum, t, items });
+  latest.current = { name, lines, sum, t, items };
+  const say = (e: unknown) => onError(latest.current.t((e as Failure).data?.code || "eGeneric"));
+
+  useEffect(() => {
+    let alive = true;
+    let buttons: { close?: () => Promise<void> } | null = null;
+    (async () => {
+      try {
+        const cfg = await reload();
+        if (!cfg.clientId) {
+          if (alive) setState("off");
+          return;
+        }
+        const paypal = await loadPayPal(cfg.clientId, currency);
+        if (!alive || !box.current) return;
+        const b = paypal.Buttons({
+          style: { layout: "vertical", color: "gold", shape: "pill", label: "pay", height: 50 },
+          createOrder: async () => {
+            const { name: n, lines: l, sum: seen } = latest.current;
+            try {
+              const res = await api<{ id: string }>("/api/checkout", { pay: "paypal", name: n, currency, total: seen, lines: l.map((x) => ({ id: x.item.id, quantity: x.quantity })) });
+              return res.id;
+            } catch (e) {
+              if ((e as Failure).data?.stale) await reload().catch(() => undefined);
+              throw e;
+            }
+          },
+          onApprove: async (data: { orderID: string }, actions: { restart?: () => void }) => {
+            setState("busy");
+            try {
+              const c = await api<Capture>("/api/capture", { id: data.orderID });
+              onDone({ name: c.name || latest.current.name, items: c.items || latest.current.items });
+            } catch (e) {
+              setState("ready");
+              say(e);
+              if ((e as Failure).data?.retry) actions?.restart?.();
+            }
+          },
+          onError: say,
+        });
+        buttons = b;
+        box.current.innerHTML = "";
+        await b.render(box.current);
+        if (alive) setState("ready");
+      } catch (e) {
+        if (alive) {
+          setState("off");
+          say(e);
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+      buttons?.close?.().catch(() => undefined);
+    };
+  }, [onDone, onError, currency]);
+
+  return (
+    <div className="relative">
+      {state === "loading" && <div className="h-[50px] animate-pulse rounded-full bg-lift" aria-hidden />}
+      {state === "off" && <div className="rounded-[20px] bg-lift p-4 text-[15px] leading-snug">{t("off")}</div>}
+      {state === "busy" && <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] bg-card font-semibold">{t("busy")}</div>}
+      <div ref={box} className={state === "loading" || state === "off" ? "hidden" : "rounded-[28px] bg-white p-3"} />
+    </div>
+  );
+}
+
+function TebexPay({ name, items, onDone, onError }: PayProps) {
   const { lines } = useCart();
   const { t, lang, show, minor, reload } = useShop();
   const [state, setState] = useState<"loading" | "ready" | "off" | "busy">("loading");
 
   useEffect(() => {
     let alive = true;
-    reload().then((c) => alive && setState(c.open ? "ready" : "off")).catch(() => alive && setState("ready"));
+    reload().then((c) => alive && setState(c.pay ? "ready" : "off")).catch(() => alive && setState("ready"));
     if (!small()) loadTebex().catch(() => undefined);
     return () => {
       alive = false;
@@ -83,7 +160,7 @@ function Pay({ name, items, onDone, onError }: { name: string; items: string[]; 
     const done = { name, items };
     const away = small();
     try {
-      const b = await api<Basket>("/api/checkout", { name, away, lines: lines.map((l) => ({ id: l.item.id, quantity: l.quantity })) });
+      const b = await api<Basket>("/api/checkout", { pay: "tebex", name, away, lines: lines.map((l) => ({ id: l.item.id, quantity: l.quantity })) });
       const leave = () => {
         sessionStorage.setItem(KEPT, JSON.stringify(done));
         location.assign(b.url);
@@ -110,6 +187,11 @@ function Pay({ name, items, onDone, onError }: { name: string; items: string[]; 
       <p className="mt-3 text-center text-[14px] leading-snug text-soft">{t("payNote")}</p>
     </div>
   );
+}
+
+function Pay(props: PayProps) {
+  const { pay } = useShop();
+  return pay === "tebex" ? <TebexPay {...props} /> : <PayPal {...props} />;
 }
 
 export default function CartDrawer() {

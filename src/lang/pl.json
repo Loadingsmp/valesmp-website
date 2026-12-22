@@ -20,5 +20,6 @@
 "who":"Kto gra?","whoText":"Hasło nie jest potrzebne. Nick mówi nam tylko, kto dostanie przedmioty.","name":"Nick w Minecrafcie","tag":"Gamertag","bad":"Od 2 do 16 liter, cyfr lub _","missing":"Żaden gracz nie ma takiego nicku. Sprawdź pisownię.","checking":"Sprawdzanie","continue":"Dalej","logout":"Wyloguj się",
 "prefs":"Język i waluta","language":"Język","currency":"Waluta","rate":"Ceny są ustalone w funtach brytyjskich i przeliczane po kursie dnia.",
 "eGeneric":"Coś poszło nie tak. Spróbuj ponownie.","eStart":"Nie udało się rozpocząć płatności. Spróbuj ponownie za minutę.",
-"loading":"Ładowanie sklepu"
+"loading":"Ładowanie sklepu",
+  "s2dP":"W walucie, którą wybierzesz.","a5P":"PayPalem albo kartą debetową lub kredytową przez PayPal, jeśli PayPal to umożliwia. Płacisz w walucie wybranej tutaj.","a6P":"Otwórz ticket na naszym Discordzie, podając nick z Minecrafta i numer zamówienia PayPal z potwierdzenia.","legalP":"To nie jest oficjalny produkt Minecraft. Nie jest zatwierdzony przez Mojang ani Microsoft ani z nimi powiązany. Płatności obsługuje PayPal.","eDeclined":"Metoda płatności została odrzucona. Wybierz inną.","eCapture":"PayPal nie mógł zakończyć płatności. Spróbuj ponownie, nie zapłacisz dwa razy.","eStale":"Kurs waluty właśnie się zmienił. Sprawdź nową kwotę i zapłać ponownie.","ePending":"PayPal wciąż sprawdza płatność. Przedmioty dotrą, gdy tylko skończy."
 }

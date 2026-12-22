@@ -24,7 +24,7 @@ export function purchaseEmbed({ name, lines, total, currency, payment, method, t
       { name: "Total", value: `${total} ${currency}`, inline: true },
       { name: "Queued on", value: server || "-", inline: true },
       { name: "Items", value: lines.map((l) => `• ${l}`).join("\n").slice(0, 1000) || "-" },
-      { name: "Tebex payment", value: `\`${payment}\``, inline: true },
+      { name: "Payment", value: `\`${payment}\``, inline: true },
       { name: "Paid with", value: method || "-", inline: true },
     ],
     timestamp: new Date().toISOString(),

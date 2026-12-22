@@ -2,10 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 import { ITEMS, BY_ID, KEYS, priceOrder, shown, USERNAME, SPAWNERS } from "../shared/catalog.js";
-import { BASE, convert } from "../shared/currency.js";
+import { BASE, CURRENCIES, convert, fixed, localize } from "../shared/currency.js";
 import { basket, compare, customer, itemOf, signed, title } from "../server/tebex.js";
+import { delivery, orderBody } from "../server/paypal.js";
+import { mode } from "../server/http.js";
 import { sign, send } from "../server/intake.js";
-import { fulfil, split, toDelivery } from "../server/fulfil.js";
+import { fulfil, fulfilOrder, split, toDelivery } from "../server/fulfil.js";
 
 test("catalogue ids are unique and safe for the game server", () => {
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
@@ -227,4 +229,113 @@ test("discord logs a purchase once, test payments need a listed name", async () 
   await fulfil(payment({ transaction_id: "tbx-odd000001", products: [{ name: "Mystery", quantity: 1, username: { username: "Steve" } }] }), deps);
   assert.match(logs[0].title, /yourself/);
   assert.equal(sent.length, 1);
+});
+
+test("the PayPal order adds up", () => {
+  const p = priceOrder([{ id: "spawner-evoker", quantity: 3 }, { id: "key-spawner", quantity: 2 }]);
+  const o = orderBody("Steve", localize(p, BASE), shown);
+  const u = o.purchase_units[0];
+  const sum = u.items.reduce((s, i) => s + Math.round(Number(i.unit_amount.value) * 100) * Number(i.quantity), 0);
+  assert.equal(sum, p.total);
+  assert.equal(u.amount.value, (p.total / 100).toFixed(2));
+  assert.equal(u.custom_id, "Steve");
+  assert.equal(u.items[0].sku, "spawner-evoker");
+  assert.equal(u.items[0].description, "300x Evoker Spawner");
+  assert.equal(u.items[1].description, "20x Spawner Key");
+});
+
+test("every currency adds up at PayPal", () => {
+  const rates = { EUR: 0.93397, USD: 1.33, HUF: 341.27, PLN: 4.1331, CZK: 23.1, SEK: 10.9, NOK: 11.2, DKK: 6.96, CHF: 0.89, CAD: 1.43, AUD: 1.6 };
+  const p = priceOrder([{ id: "spawner-evoker", quantity: 3 }, { id: "key-common", quantity: 7 }]);
+  for (const [code, digits] of Object.entries(CURRENCIES)) {
+    const order = localize(p, code, rates);
+    const u = orderBody("Steve", order, shown).purchase_units[0];
+    const sum = u.items.reduce((s, i) => s + Math.round(Number(i.unit_amount.value) * 10 ** digits) * Number(i.quantity), 0);
+    assert.equal(fixed(sum, code), u.amount.value, code);
+    assert.equal(u.amount.currency_code, code);
+    if (digits === 0) assert.ok(!u.amount.value.includes("."), code);
+  }
+  assert.equal(convert({ cents: 2500 }, "HUF", rates), 8532);
+  assert.throws(() => convert({ cents: 2500 }, "HUF", {}));
+  assert.throws(() => convert({ cents: 2500 }, "XXX", { XXX: 1 }));
+});
+
+function paidOrder(over = {}) {
+  return {
+    id: "5O190127TN364715T",
+    status: "COMPLETED",
+    purchase_units: [{
+      reference_id: "valesmp",
+      custom_id: "Steve",
+      amount: { currency_code: "USD", value: "54.99" },
+      items: [
+        { sku: "spawner-panda", name: "Panda Spawner", quantity: "1", unit_amount: { value: "25.00", currency_code: "USD" } },
+        { sku: "rank-vale", name: "Vale Rank", quantity: "1", unit_amount: { value: "29.99", currency_code: "USD" } },
+      ],
+      payments: { captures: [{ id: "CAP123", status: "COMPLETED", amount: { value: "54.99", currency_code: "USD" } }] },
+    }],
+    ...over,
+  };
+}
+
+test("a paid PayPal order becomes a delivery", () => {
+  const d = delivery("live", paidOrder());
+  assert.equal(d.txn, "5O190127TN364715T");
+  assert.equal(d.lines[0].cents, 2500);
+  assert.equal(d.lines[0].shown, "100x Panda Spawner");
+  assert.equal(delivery("sandbox", paidOrder()).txn, "TEST-5O190127TN364715T");
+  assert.equal(delivery("live", paidOrder({ status: "APPROVED" })), null);
+  const foreign = paidOrder();
+  foreign.purchase_units[0].reference_id = "other";
+  assert.throws(() => delivery("live", foreign), /not a ValeSMP/);
+  const badName = paidOrder();
+  badName.purchase_units[0].custom_id = "x y";
+  assert.throws(() => delivery("live", badName), /player name/);
+});
+
+test("discord logs a PayPal purchase once, however often it is fulfilled", async () => {
+  const seen = new Set();
+  const logs = [];
+  const deps = {
+    send: async (o) => {
+      const fresh = !seen.has(o.txn);
+      seen.add(o.txn);
+      return { fresh, server: "spawn" };
+    },
+    log: async (e) => logs.push(e),
+  };
+  for (let i = 0; i < 5; i++) await fulfilOrder("live", paidOrder(), deps);
+  assert.equal(logs.length, 1);
+  assert.match(logs[0].fields.find((f) => f.name === "Items").value, /100x Panda Spawner/);
+});
+
+test("sandbox mode needs the exact test key", () => {
+  const env = { STORE_TEST_KEY: "k".repeat(32) };
+  assert.equal(mode({ headers: {} }, env), "live");
+  assert.equal(mode({ headers: { "x-store-test": "k".repeat(31) + "x" } }, env), "live");
+  assert.equal(mode({ headers: { "x-store-test": "k".repeat(32) } }, env), "sandbox");
+  assert.equal(mode({ headers: { "x-store-test": "short" } }, { STORE_TEST_KEY: "short" }), "live");
+});
+
+test("PayPal is used until the Tebex keys are there", async () => {
+  const { default: config } = await import("../api/config.js");
+  const names = ["TEBEX_PUBLIC_TOKEN", "TEBEX_PRIVATE_KEY", "PAYPAL_CLIENT_ID", "PAYPAL_CLIENT_SECRET"];
+  const ask = async (values) => {
+    for (const n of names) delete process.env[n];
+    Object.assign(process.env, values);
+    let out = "";
+    await config({ headers: {} }, { status() {}, setHeader() {}, end: (t) => { out = t; } });
+    for (const n of names) delete process.env[n];
+    return JSON.parse(out);
+  };
+  const paypal = { PAYPAL_CLIENT_ID: "id1", PAYPAL_CLIENT_SECRET: "hidden1" };
+  assert.equal((await ask({})).pay, "");
+  const first = await ask(paypal);
+  assert.equal(first.pay, "paypal");
+  assert.equal(first.clientId, "id1");
+  assert.ok(!JSON.stringify(first).includes("hidden1"));
+  const later = await ask({ ...paypal, TEBEX_PUBLIC_TOKEN: "t", TEBEX_PRIVATE_KEY: "hidden2" });
+  assert.equal(later.pay, "tebex");
+  assert.equal(later.clientId, null);
+  assert.ok(!JSON.stringify(later).includes("hidden2"));
 });

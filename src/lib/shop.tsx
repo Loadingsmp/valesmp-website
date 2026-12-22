@@ -61,6 +61,7 @@ type Shop = {
   price: (item: Priced, quantity?: number) => string;
   whole: (n: number) => string;
   reload: () => Promise<StoreConfig>;
+  pay: StoreConfig["pay"];
   player: Profile | null;
   skin: string;
   setPlayer: (p: Profile | null) => void;
@@ -76,12 +77,14 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [chosen, setChosen] = useState(() => localStorage.getItem("valesmp-currency") || "");
   const [guess, setGuess] = useState<string>(M.BASE);
   const [rates, setRates] = useState<Record<string, number>>({});
+  const [pay, setPay] = useState<StoreConfig["pay"]>("");
   const [player, setPlayerState] = useState<Profile | null>(person);
   const [sheet, setSheet] = useState<Shop["sheet"]>("");
 
   const reload = useCallback(async () => {
     const c = await api<StoreConfig>("/api/config");
     setRates(c.rates || {});
+    setPay(c.pay);
     const land = c.country || "";
     setGuess(HOME[land] || (EURO.includes(land) ? "EUR" : "USD"));
     return c;
@@ -124,7 +127,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     const minor = (item: Priced, quantity = 1) => (M.convert(item, currency, rates) as number) * quantity;
     const show = (n: number) => format.format(n / 10 ** digits);
     return {
-      t: (word, values = {}) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, String(v)), dict[0][word]),
+      t: (word, values = {}) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, String(v)), (pay !== "tebex" && dict[0][`${word}P` as Word]) || dict[0][word]),
       mob: (item) => ({ name: dict[1][item.mob!]?.[0] || item.short, drops: dict[1][item.mob!]?.[1] || item.drops! }),
       lang,
       setLang: (l) => {
@@ -141,12 +144,13 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       price: (item, quantity = 1) => show(minor(item, quantity)),
       whole: (n) => number.format(n),
       reload,
+      pay,
       player,
       skin: `${player?.head || ""}|${player?.cape || ""}`,
       setPlayer,
       sheet, setSheet,
     };
-  }, [lang, dict, currency, rates, player, setPlayer, sheet, reload]);
+  }, [lang, dict, currency, rates, player, setPlayer, sheet, reload, pay]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

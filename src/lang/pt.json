@@ -20,5 +20,6 @@
 "who":"Quem está a jogar?","whoText":"Não precisas de palavra-passe. O nome só nos diz quem recebe os itens.","name":"Nome no Minecraft","tag":"Gamertag","bad":"2 a 16 letras, números ou _","missing":"Nenhum jogador tem este nome. Verifica como o escreveste.","checking":"A verificar","continue":"Continuar","logout":"Sair",
 "prefs":"Idioma e moeda","language":"Idioma","currency":"Moeda","rate":"Os preços são definidos em libras esterlinas e convertidos ao câmbio do dia.",
 "eGeneric":"Algo correu mal. Tenta outra vez.","eStart":"Não foi possível iniciar o pagamento. Tenta de novo dentro de um minuto.",
-"loading":"A carregar a loja"
+"loading":"A carregar a loja",
+  "s2dP":"Na moeda que escolheres.","a5P":"Com PayPal, ou com cartão de débito ou crédito através do PayPal onde o PayPal o permitir. O pagamento é feito na moeda escolhida aqui.","a6P":"Abre um ticket no nosso Discord com o teu nome de Minecraft e o número de encomenda do PayPal que está no recibo.","legalP":"Não é um produto oficial de Minecraft. Não é aprovado pela Mojang ou pela Microsoft nem está associado a elas. Os pagamentos são processados pelo PayPal.","eDeclined":"O teu método de pagamento foi recusado. Escolhe outro.","eCapture":"O PayPal não conseguiu concluir o pagamento. Tenta outra vez, não pagas duas vezes.","eStale":"A taxa de câmbio acabou de mudar. Verifica o novo total e paga outra vez.","ePending":"O PayPal ainda está a verificar o pagamento. Os teus itens chegam assim que terminar."
 }

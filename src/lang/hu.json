@@ -20,5 +20,6 @@
 "who":"Ki játszik?","whoText":"Jelszó nem kell. A név csak azt mondja meg, ki kapja a tárgyakat.","name":"Minecraft név","tag":"Gamertag","bad":"2–16 betű, szám vagy _","missing":"Nincs ilyen nevű játékos. Nézd meg, jól írtad-e.","checking":"Ellenőrzés","continue":"Tovább","logout":"Kilépés",
 "prefs":"Nyelv és pénznem","language":"Nyelv","currency":"Pénznem","rate":"Az árak angol fontban vannak megadva, és napi árfolyamon számoljuk át őket.",
 "eGeneric":"Valami nem sikerült. Próbáld újra.","eStart":"A fizetés nem indult el. Próbáld újra egy perc múlva.",
-"loading":"Bolt betöltése"
+"loading":"Bolt betöltése",
+  "s2dP":"Abban a pénznemben, amit választasz.","a5P":"PayPallal, vagy bankkártyával a PayPal felületén, ahol a PayPal ezt kínálja. Az itt választott pénznemben fizetsz.","a6P":"Nyiss egy ticketet a Discordunkon a Minecraft neveddel és a PayPal rendelésszámmal, ami a visszaigazoláson szerepel.","legalP":"Nem hivatalos Minecraft termék. A Mojang és a Microsoft nem hagyta jóvá, és nem áll velük kapcsolatban. A fizetéseket a PayPal kezeli.","eDeclined":"A fizetési módot elutasították. Válassz egy másikat.","eCapture":"A PayPal nem tudta befejezni a fizetést. Próbáld újra, kétszer nem vonjuk le.","eStale":"Közben változott az árfolyam. Nézd meg az új végösszeget, és fizess újra.","ePending":"A PayPal még ellenőrzi a fizetést. Amint kész, megkapod a tárgyaidat."
 }

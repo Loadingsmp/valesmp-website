@@ -20,5 +20,6 @@
 "who":"Kim oynuyor?","whoText":"Şifre gerekmez. İsim bize yalnızca eşyaları kimin alacağını söyler.","name":"Minecraft ismi","tag":"Gamertag","bad":"2 ila 16 harf, rakam veya _","missing":"Bu isimde bir oyuncu yok. Lütfen yazımı kontrol et.","checking":"Kontrol ediliyor","continue":"Devam et","logout":"Çıkış yap",
 "prefs":"Dil ve para birimi","language":"Dil","currency":"Para birimi","rate":"Fiyatlar İngiliz sterlini olarak belirlenir ve günlük kurla çevrilir.",
 "eGeneric":"Bir şeyler ters gitti. Lütfen tekrar dene.","eStart":"Ödeme başlatılamadı. Bir dakika sonra tekrar dene.",
-"loading":"Mağaza yükleniyor"
+"loading":"Mağaza yükleniyor",
+  "s2dP":"Seçtiğin para biriminde.","a5P":"PayPal ile veya PayPal'ın sunduğu yerlerde PayPal üzerinden banka ya da kredi kartıyla. Burada seçtiğin para biriminde ödersin.","a6P":"Discord sunucumuzda Minecraft ismin ve makbuzundaki PayPal sipariş numarasıyla bir destek talebi aç.","legalP":"Resmî bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla ilişkili değildir. Ödemeler PayPal tarafından işlenir.","eDeclined":"Ödeme yöntemin reddedildi. Lütfen başka birini seç.","eCapture":"PayPal ödemeyi tamamlayamadı. Tekrar dene, iki kez ücret alınmaz.","eStale":"Döviz kuru az önce değişti. Yeni toplamı kontrol edip tekrar öde.","ePending":"PayPal ödemeyi hâlâ kontrol ediyor. Biter bitmez eşyaların gelir."
 }

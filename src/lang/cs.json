@@ -20,5 +20,6 @@
 "who":"Kdo hraje?","whoText":"Heslo není potřeba. Jméno nám jen řekne, kdo věci dostane.","name":"Jméno v Minecraftu","tag":"Gamertag","bad":"2 až 16 písmen, číslic nebo _","missing":"Žádný hráč toto jméno nemá. Zkontroluj, jak je napsané.","checking":"Kontrola","continue":"Pokračovat","logout":"Odhlásit se",
 "prefs":"Jazyk a měna","language":"Jazyk","currency":"Měna","rate":"Ceny jsou stanoveny v britských librách a přepočítány denním kurzem.",
 "eGeneric":"Něco se pokazilo. Zkus to znovu.","eStart":"Platbu se nepodařilo spustit. Zkus to znovu za minutu.",
-"loading":"Načítání obchodu"
+"loading":"Načítání obchodu",
+  "s2dP":"V měně, kterou si vybereš.","a5P":"PayPalem nebo debetní či kreditní kartou přes PayPal tam, kde to PayPal nabízí. Platíš v měně, kterou si tu zvolíš.","a6P":"Otevři ticket na našem Discordu se svým jménem z Minecraftu a číslem objednávky PayPal z potvrzení.","legalP":"Nejde o oficiální produkt Minecraft. Není schválen společnostmi Mojang ani Microsoft a není s nimi spojen. Platby zpracovává PayPal.","eDeclined":"Platební metoda byla odmítnuta. Vyber jinou.","eCapture":"PayPal nemohl platbu dokončit. Zkus to znovu, dvakrát nezaplatíš.","eStale":"Kurz se právě změnil. Zkontroluj novou částku a zaplať znovu.","ePending":"PayPal platbu ještě kontroluje. Věci dorazí, jakmile skončí."
 }
