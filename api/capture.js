@@ -1,5 +1,6 @@
 import { captureOrder } from "../server/paypal.js";
 import { fulfilOrder } from "../server/fulfil.js";
+import { alertEmbed, log } from "../server/discord.js";
 import { body, json, mode } from "../server/http.js";
 
 export default async function handler(req, res) {
@@ -21,6 +22,7 @@ export default async function handler(req, res) {
     return json(res, 200, out);
   } catch (e) {
     console.error("fulfil", id, e?.message);
+    if (!body(req).again) await log(alertEmbed("Paid, but not delivered yet", `Order \`${id}\`: ${String(e?.message).slice(0, 200)} The store tries again while the buyer's page is open.`));
     return json(res, 202, { paid: true, queued: false, order: id, error: "Your payment went through. The game server did not answer yet, your items are delivered automatically as soon as it does." });
   }
 }

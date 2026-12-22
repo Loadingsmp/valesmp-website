@@ -4,7 +4,7 @@ import { createHash, createHmac } from "node:crypto";
 import { ITEMS, BY_ID, KEYS, priceOrder, shown, USERNAME, SPAWNERS } from "../shared/catalog.js";
 import { BASE, CURRENCIES, convert, fixed, localize } from "../shared/currency.js";
 import { basket, compare, customer, itemOf, signed, title } from "../server/tebex.js";
-import { delivery, orderBody } from "../server/paypal.js";
+import { captureOrder, delivery, orderBody } from "../server/paypal.js";
 import { mode } from "../server/http.js";
 import { sign, send } from "../server/intake.js";
 import { fulfil, fulfilOrder, split, toDelivery } from "../server/fulfil.js";
@@ -338,4 +338,23 @@ test("PayPal is used until the Tebex keys are there", async () => {
   assert.equal(later.pay, "tebex");
   assert.equal(later.clientId, null);
   assert.ok(!JSON.stringify(later).includes("hidden2"));
+});
+
+test("the short PayPal answer after a capture still reaches the player", async () => {
+  process.env.PAYPAL_CLIENT_ID = "id";
+  process.env.PAYPAL_CLIENT_SECRET = "secret";
+  const id = "5O190127TN364715T";
+  const short = { id, status: "COMPLETED", purchase_units: [{ reference_id: "valesmp", payments: { captures: [{ id: "CAP123", status: "COMPLETED", custom_id: "Steve", amount: { value: "54.99", currency_code: "USD" } }] } }] };
+  const asked = [];
+  const fetcher = async (url, o) => {
+    asked.push(`${o.method} ${new URL(url).pathname}`);
+    const data = url.includes("oauth2") ? { access_token: "t", expires_in: 3000 } : url.endsWith("/capture") ? short : paidOrder();
+    return { ok: true, status: 200, json: async () => data, text: async () => JSON.stringify(data) };
+  };
+  const sent = [];
+  const out = await fulfilOrder("live", await captureOrder("live", id, fetcher), { fetcher, send: async (o) => (sent.push(o), { fresh: true, server: "spawn" }), log: async () => true });
+  assert.equal(out.queued, true);
+  assert.equal(sent[0].name, "Steve");
+  assert.equal(sent[0].lines.length, 2);
+  assert.equal(asked.at(-1), `GET /v2/checkout/orders/${id}`);
 });

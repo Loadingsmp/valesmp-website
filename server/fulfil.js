@@ -1,6 +1,6 @@
 import { USERNAME, shown } from "../shared/catalog.js";
 import { itemOf } from "./tebex.js";
-import { delivery } from "./paypal.js";
+import { delivery, whole } from "./paypal.js";
 import { send } from "./intake.js";
 import { alertEmbed, log, purchaseEmbed } from "./discord.js";
 
@@ -77,6 +77,6 @@ export async function fulfil(payment, deps = {}) {
 }
 
 export async function fulfilOrder(mode, order, deps = {}) {
-  const d = delivery(mode, order);
+  const d = delivery(mode, await whole(mode, order, deps.fetcher));
   return d ? hand(d, deps) : { paid: false, status: order?.status || "UNKNOWN" };
 }

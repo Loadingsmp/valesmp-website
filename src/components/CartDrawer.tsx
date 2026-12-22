@@ -65,6 +65,14 @@ function Confetti() {
 
 type PayProps = { name: string; items: string[]; onDone: (d: Done) => void; onError: (m: string) => void };
 
+async function insist(id: string) {
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, Math.min(30000, 4000 * (i + 1))));
+    const c = await api<Capture>("/api/capture", { id, again: true }).catch(() => null);
+    if (c?.queued) return;
+  }
+}
+
 function PayPal({ name, items, onDone, onError }: PayProps) {
   const { lines } = useCart();
   const { t, currency, minor, reload } = useShop();
@@ -103,6 +111,7 @@ function PayPal({ name, items, onDone, onError }: PayProps) {
             setState("busy");
             try {
               const c = await api<Capture>("/api/capture", { id: data.orderID });
+              if (!c.queued) insist(data.orderID);
               onDone({ name: c.name || latest.current.name, items: c.items || latest.current.items });
             } catch (e) {
               setState("ready");

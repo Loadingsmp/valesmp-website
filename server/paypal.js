@@ -101,7 +101,7 @@ export async function getOrder(mode, id, fetcher = fetch) {
 
 export async function captureOrder(mode, id, fetcher = fetch) {
   try {
-    return await call(mode, "POST", `/v2/checkout/orders/${encodeURIComponent(id)}/capture`, undefined, { "PayPal-Request-Id": `capture-${id}` }, fetcher);
+    return await call(mode, "POST", `/v2/checkout/orders/${encodeURIComponent(id)}/capture`, undefined, { "PayPal-Request-Id": `capture-${id}`, Prefer: "return=representation" }, fetcher);
   } catch (e) {
     if (e instanceof PayPalError && (e.issue === "ORDER_ALREADY_CAPTURED" || e.status === 422)) {
       const o = await getOrder(mode, id, fetcher);
@@ -109,6 +109,12 @@ export async function captureOrder(mode, id, fetcher = fetch) {
     }
     throw e;
   }
+}
+
+export async function whole(mode, order, fetcher = fetch) {
+  const unit = order?.purchase_units?.[0];
+  if (unit?.custom_id && unit.items?.length) return order;
+  return getOrder(mode, order.id, fetcher);
 }
 
 export async function verifyWebhook(mode, headers, event, webhookId, fetcher = fetch) {
