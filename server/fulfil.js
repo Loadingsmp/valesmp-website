@@ -1,4 +1,6 @@
+import { randomBytes } from "node:crypto";
 import { USERNAME, shown } from "../shared/catalog.js";
+import { fixed } from "../shared/currency.js";
 import { itemOf } from "./tebex.js";
 import { delivery, whole } from "./paypal.js";
 import { send } from "./intake.js";
@@ -74,6 +76,21 @@ export async function fulfil(payment, deps = {}) {
     return { paid: true, ignored: true };
   }
   return hand(d, deps);
+}
+
+export async function giveTest(name, order, deps = {}) {
+  const txn = `TEST-${randomBytes(8).toString("hex").toUpperCase()}`;
+  return hand({
+    txn,
+    payment: txn,
+    name,
+    test: true,
+    currency: order.code,
+    total: fixed(order.total, order.code),
+    method: "Test, nothing was paid",
+    lines: order.lines.map((l) => ({ item: l.item.id, amount: l.quantity, label: l.item.name, cents: Math.round(Number(fixed(l.unit, order.code)) * 100) * l.quantity, shown: shown(l.item, l.quantity) })),
+    unknown: [],
+  }, deps);
 }
 
 export async function fulfilOrder(mode, order, deps = {}) {

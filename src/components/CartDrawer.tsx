@@ -198,8 +198,39 @@ function TebexPay({ name, items, onDone, onError }: PayProps) {
   );
 }
 
+function TestPay({ name, items, onDone, onError }: PayProps) {
+  const { lines } = useCart();
+  const { t, currency, reload } = useShop();
+  const [who, setWho] = useState(name);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    reload().then((c) => c.tester && setWho(c.tester)).catch(() => undefined);
+  }, [reload]);
+
+  const give = async () => {
+    setBusy(true);
+    onError("");
+    try {
+      const c = await api<Capture>("/api/checkout", { pay: "test", name: who, currency, lines: lines.map((l) => ({ id: l.item.id, quantity: l.quantity })) });
+      onDone({ name: c.name || who, items: c.items || items });
+    } catch (e) {
+      onError(t((e as Failure).data?.code || "eGeneric"));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div>
+      <button className="pill h-14 w-full bg-[#ffc928] text-black disabled:opacity-60" disabled={busy} onClick={give}>{busy ? t("busy") : "Test purchase, free"}</button>
+      <p className="mt-3 text-center text-[14px] leading-snug text-soft">{`Nothing is paid. The items go to ${who}.`}</p>
+    </div>
+  );
+}
+
 function Pay(props: PayProps) {
   const { pay } = useShop();
+  if (pay === "test") return <TestPay {...props} />;
   return pay === "tebex" ? <TebexPay {...props} /> : <PayPal {...props} />;
 }
 

@@ -5,9 +5,9 @@ import { ITEMS, BY_ID, KEYS, priceOrder, shown, USERNAME, SPAWNERS } from "../sh
 import { BASE, CURRENCIES, convert, fixed, localize } from "../shared/currency.js";
 import { basket, compare, customer, itemOf, signed, title } from "../server/tebex.js";
 import { captureOrder, delivery, orderBody } from "../server/paypal.js";
-import { mode } from "../server/http.js";
+import { mode, tester } from "../server/http.js";
 import { sign, send } from "../server/intake.js";
-import { fulfil, fulfilOrder, split, toDelivery } from "../server/fulfil.js";
+import { fulfil, fulfilOrder, giveTest, split, toDelivery } from "../server/fulfil.js";
 
 test("catalogue ids are unique and safe for the game server", () => {
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
@@ -357,4 +357,25 @@ test("the short PayPal answer after a capture still reaches the player", async (
   assert.equal(sent[0].name, "Steve");
   assert.equal(sent[0].lines.length, 2);
   assert.equal(asked.at(-1), `GET /v2/checkout/orders/${id}`);
+});
+
+test("a test link only works for its own player and time", async () => {
+  const env = { STORE_INTAKE_SECRET: "s".repeat(64) };
+  const now = 1_800_000_000_000;
+  const until = "1800000060";
+  const seal = sign(env.STORE_INTAKE_SECRET, "test", `RitzzX7.${until}`);
+  const ask = (v, at = now) => tester({ headers: { "x-store-test": v } }, env, at);
+  assert.equal(ask(`RitzzX7~${until}~${seal}`), "RitzzX7");
+  assert.equal(ask(`Steve~${until}~${seal}`), "");
+  assert.equal(ask(`RitzzX7~1800009999~${seal}`), "");
+  assert.equal(ask(`RitzzX7~${until}~${seal}`, now + 61_000), "");
+  assert.equal(ask(`RitzzX7~${until}~${seal}~x`), "");
+  assert.equal(tester({ headers: {} }, env), "");
+  assert.equal(tester({ headers: { "x-store-test": `RitzzX7~${until}~${seal}` } }, {}, now), "");
+  const sent = [];
+  const order = localize(priceOrder([{ id: "key-common", quantity: 2 }]), BASE);
+  const out = await giveTest("RitzzX7", order, { send: async (o) => (sent.push(o), { fresh: true, server: "spawn" }), log: async () => true });
+  assert.equal(out.queued, true);
+  assert.match(sent[0].txn, /^TEST-[0-9A-F]{16}$/);
+  assert.deepEqual(sent[0].lines, [{ item: "key-common", amount: 2, label: "Common Key", cents: 200 }]);
 });

@@ -32,7 +32,7 @@ function TestBanner() {
     api<StoreConfig>("/api/config").then((c) => setSandbox(c.mode === "sandbox")).catch(() => setSandbox(false));
   }, []);
   if (!sandbox) return null;
-  return <div className="fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#ffc928] px-5 py-2.5 text-[14px] font-semibold text-black">PayPal sandbox test, no real money</div>;
+  return <div className="fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#ffc928] px-5 py-2.5 text-[14px] font-semibold text-black">Test shop, nothing is paid</div>;
 }
 
 function Sheets() {

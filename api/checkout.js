@@ -3,16 +3,19 @@ import { BASE, localize } from "../shared/currency.js";
 import { rates } from "../server/rates.js";
 import { basket, customer, keys } from "../server/tebex.js";
 import { call, credentials, orderBody } from "../server/paypal.js";
-import { body, json, mode } from "../server/http.js";
+import { giveTest } from "../server/fulfil.js";
+import { body, json, mode, tester } from "../server/http.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "Use POST." });
   const b = body(req);
   const m = mode(req);
-  const name = String(b.name || "").trim();
+  const free = b.pay === "test" ? tester(req) : "";
+  if (b.pay === "test" && !free) return json(res, 403, { error: "This test link is not valid any more.", code: "off" });
+  const name = free || String(b.name || "").trim();
   if (!USERNAME.test(name)) return json(res, 400, { error: "Enter your Minecraft name (Bedrock players start it with a dot)." });
   const k = b.pay === "tebex" ? keys() : null;
-  if (b.pay === "tebex" ? !k : !credentials(m)) return json(res, 503, { error: "Checkout is being set up right now.", code: "off" });
+  if (!free && (b.pay === "tebex" ? !k : !credentials(m))) return json(res, 503, { error: "Checkout is being set up right now.", code: "off" });
   let order;
   try {
     order = priceOrder(b.lines);
@@ -27,6 +30,7 @@ export default async function handler(req, res) {
     return json(res, 409, { error: "The exchange rate just changed. Please check the new total and pay again.", stale: true, code: "eStale" });
   }
   try {
+    if (free) return json(res, 200, await giveTest(free, order));
     if (k) {
       const site = String(process.env.STORE_SITE || "https://www.valesmp.shop");
       return json(res, 200, await basket(k, { name, order, ip: customer(req.headers), site, away: b.away === true }));
