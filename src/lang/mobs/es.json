@@ -1,0 +1,58 @@
+{
+ "evoker": [
+  "Evocador",
+  "Tótem de inmortalidad, Esmeralda"
+ ],
+ "elder_guardian": [
+  "Guardián anciano",
+  "Esponja mojada, Fragmento de prismarina, Diseño de armadura de la marea"
+ ],
+ "panda": [
+  "Panda",
+  "Bambú"
+ ],
+ "blaze": [
+  "Blaze",
+  "Vara de blaze"
+ ],
+ "iron_golem": [
+  "Gólem de hierro",
+  "Lingote de hierro, Amapola"
+ ],
+ "creeper": [
+  "Creeper",
+  "Pólvora"
+ ],
+ "wither_skeleton": [
+  "Esqueleto del Wither",
+  "Carbón, Hueso, Calavera de esqueleto del Wither"
+ ],
+ "cow": [
+  "Vaca",
+  "Cuero, Filete crudo"
+ ],
+ "pig": [
+  "Cerdo",
+  "Chuleta de cerdo cruda"
+ ],
+ "witch": [
+  "Bruja",
+  "Polvo de redstone, Polvo de piedra luminosa, Pólvora"
+ ],
+ "spider": [
+  "Araña",
+  "Hilo, Ojo de araña"
+ ],
+ "skeleton": [
+  "Esqueleto",
+  "Hueso, Flecha, Arco"
+ ],
+ "drowned": [
+  "Ahogado",
+  "Carne podrida, Lingote de cobre, Tridente"
+ ],
+ "zombified_piglin": [
+  "Piglin zombificado",
+  "Pepita de oro, Espada de oro"
+ ]
+}

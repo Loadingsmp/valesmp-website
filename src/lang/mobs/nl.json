@@ -1,0 +1,58 @@
+{
+ "evoker": [
+  "Oproeper",
+  "Totem der onsterfelijkheid, Smaragd"
+ ],
+ "elder_guardian": [
+  "Oude bewaker",
+  "Natte spons, Prismarienscherf, Harnasversiering 'getijde'"
+ ],
+ "panda": [
+  "Panda",
+  "Bamboe"
+ ],
+ "blaze": [
+  "Vlam",
+  "Vlamstaf"
+ ],
+ "iron_golem": [
+  "IJzergolem",
+  "IJzerstaaf, Klaproos"
+ ],
+ "creeper": [
+  "Creeper",
+  "Buskruit"
+ ],
+ "wither_skeleton": [
+  "Witherskelet",
+  "Steenkool, Bot, Witherskelettenschedel"
+ ],
+ "cow": [
+  "Koe",
+  "Leer, Rauwe biefstuk"
+ ],
+ "pig": [
+  "Varken",
+  "Rauw varkensvlees"
+ ],
+ "witch": [
+  "Heks",
+  "Redstonestof, Gloeisteenstof, Buskruit"
+ ],
+ "spider": [
+  "Spin",
+  "Draad, Spinnenoog"
+ ],
+ "skeleton": [
+  "Skelet",
+  "Bot, Pijl, Boog"
+ ],
+ "drowned": [
+  "Drenkeling",
+  "Bedorven vlees, Koperstaaf, Drietand"
+ ],
+ "zombified_piglin": [
+  "Zombiepiglin",
+  "Goudklompje, Gouden zwaard"
+ ]
+}

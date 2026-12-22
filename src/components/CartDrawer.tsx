@@ -2,22 +2,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Trash2, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import { MIN_ORDER_CENTS, USERNAME, shown, usd, type Item } from "@/lib/catalog";
-import { api, type Capture, type StoreConfig } from "@/lib/api";
+import { useShop, type Word } from "@/lib/shop";
+import { MIN_ORDER_CENTS, type Item } from "@/lib/catalog";
+import { api, type Capture } from "@/lib/api";
 import { loadPayPal } from "@/lib/paypal";
 import { DISCORD } from "@/lib/links";
 import { EASE, Roll } from "./Motion";
-import NameField from "./NameField";
 import Object3D from "./Object3D";
 import Stepper from "./Stepper";
 import { keyArt } from "./Keys";
-import { GEM } from "./RankCard";
+import RankWord, { rankOf } from "./RankWord";
+import Face from "./Face";
 
 function Thumb({ item }: { item: Item }) {
   if (item.category === "ranks") {
     return (
       <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-[18px]" style={{ background: item.dark }}>
-        <img src={`/art/rank_${GEM[item.id]}.png`} alt="" className="pixel w-12" />
+        <RankWord rank={rankOf(item.id)} scale={1} />
       </span>
     );
   }
@@ -27,6 +28,8 @@ function Thumb({ item }: { item: Item }) {
     </span>
   );
 }
+
+type Failure = Error & { data?: { code?: Word; retry?: boolean; stale?: boolean } };
 
 function Confetti() {
   const bits = useMemo(() => Array.from({ length: 44 }, (_, i) => ({
@@ -46,42 +49,49 @@ function Confetti() {
 
 function Pay({ name, onDone, onError }: { name: string; onDone: (c: Capture) => void; onError: (m: string) => void }) {
   const { lines } = useCart();
+  const { t, currency, minor, reload } = useShop();
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "off" | "busy">("loading");
-  const latest = useRef({ name, lines });
-  latest.current = { name, lines };
+  const sum = lines.reduce((s, l) => s + minor(l.item.cents, l.quantity), 0);
+  const latest = useRef({ name, lines, sum, t });
+  latest.current = { name, lines, sum, t };
+  const say = (e: unknown) => onError(latest.current.t((e as Failure).data?.code || "eGeneric"));
 
   useEffect(() => {
     let alive = true;
     let buttons: { close?: () => Promise<void> } | null = null;
     (async () => {
       try {
-        const cfg = await api<StoreConfig>("/api/config");
+        const cfg = await reload();
         if (!cfg.clientId) {
           if (alive) setState("off");
           return;
         }
-        const paypal = await loadPayPal(cfg.clientId, cfg.currency);
+        const paypal = await loadPayPal(cfg.clientId, currency);
         if (!alive || !box.current) return;
         const b = paypal.Buttons({
           style: { layout: "vertical", color: "gold", shape: "pill", label: "pay", height: 50 },
           createOrder: async () => {
-            const { name: n, lines: l } = latest.current;
-            const res = await api<{ id: string }>("/api/checkout", { name: n, lines: l.map((x) => ({ id: x.item.id, quantity: x.quantity })) });
-            return res.id;
+            const { name: n, lines: l, sum: seen } = latest.current;
+            try {
+              const res = await api<{ id: string }>("/api/checkout", { name: n, currency, total: seen, lines: l.map((x) => ({ id: x.item.id, quantity: x.quantity })) });
+              return res.id;
+            } catch (e) {
+              if ((e as Failure).data?.stale) await reload().catch(() => undefined);
+              throw e;
+            }
           },
           onApprove: async (data: { orderID: string }, actions: { restart?: () => void }) => {
             setState("busy");
             try {
               onDone(await api<Capture>("/api/capture", { id: data.orderID }));
             } catch (e) {
-              const err = e as Error & { data?: { retry?: boolean } };
               setState("ready");
-              onError(err.message);
-              if (err.data?.retry) actions?.restart?.();
+              say(e);
+              if ((e as Failure).data?.retry) actions?.restart?.();
             }
           },
-          onError: (e: unknown) => onError(e instanceof Error && e.message && !e.message.includes("Expected") ? e.message : "The payment could not start. Please check your cart and try again."),
+          onError: say,
         });
         buttons = b;
         box.current.innerHTML = "";
@@ -90,7 +100,7 @@ function Pay({ name, onDone, onError }: { name: string; onDone: (c: Capture) => 
       } catch (e) {
         if (alive) {
           setState("off");
-          onError((e as Error).message);
+          say(e);
         }
       }
     })();
@@ -98,29 +108,33 @@ function Pay({ name, onDone, onError }: { name: string; onDone: (c: Capture) => 
       alive = false;
       buttons?.close?.().catch(() => undefined);
     };
-  }, [onDone, onError]);
+  }, [onDone, onError, currency]);
 
   return (
     <div className="relative">
-      {state === "loading" && <div className="h-[50px] animate-pulse rounded-full bg-lift" aria-label="Loading PayPal" />}
-      {state === "off" && <div className="rounded-[20px] bg-lift p-4 text-[15px] leading-snug">Checkout is being set up right now. Please come back in a little while.</div>}
-      {state === "busy" && <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] bg-card font-semibold">Finishing your payment</div>}
+      {state === "loading" && <div className="h-[50px] animate-pulse rounded-full bg-lift" aria-hidden />}
+      {state === "off" && <div className="rounded-[20px] bg-lift p-4 text-[15px] leading-snug">{t("off")}</div>}
+      {state === "busy" && <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] bg-card font-semibold">{t("busy")}</div>}
       <div ref={box} className={state === "loading" || state === "off" ? "hidden" : "rounded-[28px] bg-white p-3"} />
     </div>
   );
 }
 
 export default function CartDrawer() {
-  const { lines, total, set, remove, open, setOpen, name, clear } = useCart();
+  const { lines, total, set, remove, open, setOpen, clear } = useCart();
+  const { t, price, show, minor, mob, player, sheet, setSheet } = useShop();
+  const title = (item: Item, q: number) => {
+    const base = item.category === "keys" ? t("key", { name: item.short }) : item.category === "spawners" ? `${mob(item).name} Spawner` : item.name;
+    return q * item.unit === 1 ? base : `${q * item.unit}x ${base}`;
+  };
   const [error, setError] = useState("");
   const [done, setDone] = useState<Capture | null>(null);
-  const valid = USERNAME.test(name.trim());
   const enough = total >= MIN_ORDER_CENTS;
   const onError = useMemo(() => (m: string) => setError(m), []);
   const onDone = useMemo(() => (c: Capture) => { setError(""); setDone(c); clear(); }, [clear]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || sheet) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", esc);
     document.body.style.overflow = "hidden";
@@ -128,7 +142,7 @@ export default function CartDrawer() {
       document.removeEventListener("keydown", esc);
       document.body.style.overflow = "";
     };
-  }, [open, setOpen]);
+  }, [open, sheet, setOpen]);
 
   return (
     <AnimatePresence>
@@ -138,7 +152,7 @@ export default function CartDrawer() {
           <motion.aside
             role="dialog"
             aria-modal
-            aria-label="Your cart"
+            aria-label={t("yourCart")}
             className="absolute inset-x-0 bottom-0 top-10 flex flex-col overflow-hidden rounded-t-[32px] bg-card md:inset-y-4 md:left-auto md:right-4 md:w-[480px] md:rounded-[36px]"
             initial={{ x: innerWidth < 768 ? 0 : "105%", y: innerWidth < 768 ? "100%" : 0 }}
             animate={{ x: 0, y: 0 }}
@@ -146,30 +160,25 @@ export default function CartDrawer() {
             transition={{ duration: 0.55, ease: EASE }}
           >
             <div className="flex items-center justify-between px-6 pb-3 pt-6 md:px-8 md:pt-8">
-              <h2 className="text-[32px] font-extrabold tracking-[-0.045em]">{done ? "" : "Your cart"}</h2>
-              <button onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full bg-lift transition duration-300 hover:rotate-90 hover:bg-[#2d2d34]" aria-label="Close"><X size={20} strokeWidth={2.6} /></button>
+              <h2 className="text-[32px] font-extrabold tracking-[-0.045em]">{done ? "" : t("yourCart")}</h2>
+              <button onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full bg-lift transition duration-300 hover:rotate-90 hover:bg-[#2d2d34]" aria-label={t("close")}><X size={20} strokeWidth={2.6} /></button>
             </div>
 
             {done ? (
               <div className="relative flex flex-1 flex-col items-center justify-center px-8 pb-10 text-center">
                 <Confetti />
                 <motion.img src="/brand/gift.png" alt="" className="pixel w-32" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 11 }} />
-                <h3 className="mt-7 text-[52px] font-extrabold leading-none tracking-[-0.05em]">Thank you</h3>
-                {done.queued ? (
-                  <p className="mt-5 max-w-[32ch] text-[18px] leading-snug text-soft">
-                    <span className="text-white">{done.items?.join(", ")}</span> {done.items && done.items.length > 1 ? "are" : "is"} on the way to <span className="text-white">{done.name}</span>. Join the server to get it.
-                  </p>
-                ) : (
-                  <p className="mt-5 max-w-[32ch] text-[18px] leading-snug text-soft">{done.error}</p>
-                )}
-                <p className="mt-5 text-[14px] text-soft">Order {done.order}</p>
-                <button className="pill pill-white mt-9 h-14 px-9" onClick={() => { setDone(null); setOpen(false); }}>Back to the shop</button>
+                <h3 className="mt-7 text-[52px] font-extrabold leading-none tracking-[-0.05em]">{t("thanks")}</h3>
+                {done.items && <p className="mt-5 max-w-[32ch] text-[19px] font-semibold leading-snug">{done.items.join(", ")}</p>}
+                <p className="mt-4 max-w-[32ch] text-[18px] leading-snug text-soft">{done.queued ? t("onWay", { name: done.name || "" }) : t("eLater")}</p>
+                <p className="mt-5 text-[14px] text-soft">{t("order", { id: done.order })}</p>
+                <button className="pill pill-white mt-9 h-14 px-9" onClick={() => { setDone(null); setOpen(false); }}>{t("back")}</button>
               </div>
             ) : lines.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-8 pb-16 text-center">
                 <Object3D kind="key" id="common" className="h-52 w-52" />
-                <p className="mt-5 text-[22px] font-semibold tracking-[-0.02em]">Nothing in here yet</p>
-                <button onClick={() => setOpen(false)} className="pill pill-white mt-7">Keep shopping</button>
+                <p className="mt-5 text-[22px] font-semibold tracking-[-0.02em]">{t("empty")}</p>
+                <button onClick={() => setOpen(false)} className="pill pill-white mt-7">{t("keep")}</button>
               </div>
             ) : (
               <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain">
@@ -180,31 +189,40 @@ export default function CartDrawer() {
                         <div className="flex items-center gap-4 py-3">
                           <Thumb item={item} />
                           <div className="min-w-0 flex-1">
-                            <p className="text-[17px] font-semibold leading-tight tracking-[-0.015em]">{shown(item, quantity)}</p>
-                            <p className="mt-1 text-[15px] text-soft">{usd(item.cents * quantity)}{item.days ? `, ${item.days} days` : ""}</p>
+                            <p className="text-[17px] font-semibold leading-tight tracking-[-0.015em]">{title(item, quantity)}</p>
+                            <p className="mt-1 text-[15px] text-soft">{price(item.cents, quantity)}{item.days ? ` ${t("days", { n: item.days })}` : ""}</p>
                             {item.max > 1 && <div className="mt-2 flex"><Stepper value={quantity} max={item.max} onChange={(v) => set(item.id, v)} label={item.name} /></div>}
                           </div>
-                          <button onClick={() => remove(item.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-soft transition hover:bg-lift hover:text-white" aria-label={`Remove ${item.name}`}><Trash2 size={18} strokeWidth={2.2} /></button>
+                          <button onClick={() => remove(item.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-soft transition hover:bg-lift hover:text-white" aria-label={`${t("remove")} ${item.name}`}><Trash2 size={18} strokeWidth={2.2} /></button>
                         </div>
                       </motion.li>
                     ))}
                   </AnimatePresence>
                 </ul>
                 <div className="space-y-5 px-6 pb-7 pt-4 md:px-8">
-                  <NameField id="cart-name" onEdit={() => setError("")} />
+                  {player && (
+                    <div className="flex items-center gap-4 rounded-[22px] bg-lift p-3 pr-4">
+                      <Face head={player.head} size={48} className="rounded-[12px]" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[14px] text-soft">{t("itemsFor")}</span>
+                        <span className="block truncate text-[18px] font-semibold">{player.name}</span>
+                      </span>
+                      <button className="text-[15px] font-semibold underline underline-offset-4" onClick={() => setSheet("login")}>{t("change")}</button>
+                    </div>
+                  )}
                   <div className="flex items-end justify-between border-t border-line pt-5">
-                    <span className="pb-1.5 text-[18px] font-medium text-soft">Total</span>
-                    <Roll value={usd(total)} className="text-[44px] font-extrabold leading-[1.1] tracking-[-0.05em]" />
+                    <span className="pb-1.5 text-[18px] font-medium text-soft">{t("total")}</span>
+                    <Roll value={show(lines.reduce((s, l) => s + minor(l.item.cents, l.quantity), 0))} className="text-[44px] font-extrabold leading-[1.1] tracking-[-0.05em]" />
                   </div>
                   {error && <div role="alert" className="rounded-[20px] bg-[#3a1a1c] p-4 text-[15px] leading-snug text-[#ffb3b5]">{error}</div>}
                   {!enough ? (
-                    <p className="flex h-14 items-center justify-center rounded-full bg-lift text-[16px] font-semibold text-soft">The smallest order is {usd(MIN_ORDER_CENTS)}</p>
-                  ) : !valid ? (
-                    <button className="pill pill-white h-14 w-full" onClick={() => document.getElementById("cart-name")?.focus()}>Enter your name to pay</button>
+                    <p className="flex h-14 items-center justify-center rounded-full bg-lift text-[16px] font-semibold text-soft">{t("min", { price: price(MIN_ORDER_CENTS) })}</p>
+                  ) : !player ? (
+                    <button className="pill pill-white h-14 w-full" onClick={() => setSheet("login")}>{t("loginPay")}</button>
                   ) : (
-                    <Pay name={name.trim()} onDone={onDone} onError={onError} />
+                    <Pay name={player.name} onDone={onDone} onError={onError} />
                   )}
-                  <p className="text-center text-[14px] text-soft">Need help? <a className="text-white underline underline-offset-4" href={DISCORD} target="_blank" rel="noreferrer">Ask on Discord</a></p>
+                  <p className="text-center text-[14px] text-soft"><a className="underline underline-offset-4 hover:text-white" href={DISCORD} target="_blank" rel="noreferrer">{t("discord")}</a></p>
                 </div>
               </div>
             )}

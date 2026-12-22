@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { ITEMS, BY_ID, priceOrder, shown, money, USERNAME, SPAWNERS } from "../shared/catalog.js";
+import { CURRENCIES, convert, fixed, localize } from "../shared/currency.js";
 import { orderBody } from "../server/paypal.js";
 import { sign, send } from "../server/intake.js";
 import { toDelivery, fulfil } from "../server/fulfil.js";
@@ -47,7 +48,7 @@ test("player names", () => {
 
 test("the PayPal order adds up", () => {
   const p = priceOrder([{ id: "spawner-evoker", quantity: 3 }, { id: "key-spawner", quantity: 2 }]);
-  const o = orderBody("Steve", p, money, shown, "USD");
+  const o = orderBody("Steve", localize(p, "USD"), shown);
   const u = o.purchase_units[0];
   const sum = u.items.reduce((s, i) => s + Math.round(Number(i.unit_amount.value) * 100) * Number(i.quantity), 0);
   assert.equal(sum, p.total);
@@ -56,6 +57,22 @@ test("the PayPal order adds up", () => {
   assert.equal(u.items[0].sku, "spawner-evoker");
   assert.equal(u.items[0].description, "30x Evoker Spawner");
   assert.equal(u.items[1].description, "20x Spawner Key");
+});
+
+test("every currency adds up at PayPal", () => {
+  const rates = { EUR: 0.93397, GBP: 0.79, HUF: 341.27, PLN: 4.1331, CZK: 23.1, SEK: 10.9, NOK: 11.2, DKK: 6.96, CHF: 0.89, CAD: 1.43, AUD: 1.6 };
+  const p = priceOrder([{ id: "spawner-evoker", quantity: 3 }, { id: "key-common", quantity: 7 }]);
+  for (const [code, digits] of Object.entries(CURRENCIES)) {
+    const order = localize(p, code, rates);
+    const u = orderBody("Steve", order, shown).purchase_units[0];
+    const sum = u.items.reduce((s, i) => s + Math.round(Number(i.unit_amount.value) * 10 ** digits) * Number(i.quantity), 0);
+    assert.equal(fixed(sum, code), u.amount.value, code);
+    assert.equal(u.amount.currency_code, code);
+    if (digits === 0) assert.ok(!u.amount.value.includes("."), code);
+  }
+  assert.equal(convert(2500, "HUF", rates), 8532);
+  assert.throws(() => convert(2500, "HUF", {}));
+  assert.throws(() => convert(2500, "XXX", { XXX: 1 }));
 });
 
 test("intake signature matches the ValeCore format", () => {

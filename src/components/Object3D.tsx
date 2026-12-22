@@ -11,11 +11,15 @@ type Props = {
   area?: RefObject<HTMLElement>;
   spin?: number;
   follow?: boolean;
+  state?: string;
 };
 
-export default function Object3D({ kind, id = kind, className = "", pose, zoom, area, spin = 0, follow = false }: Props) {
+export default function Object3D({ kind, id = kind, className = "", pose, zoom, area, spin = 0, follow = false, state }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const handle = useRef<Handle | null>(null);
+
+  const latest = useRef(state);
+  latest.current = state;
 
   useEffect(() => {
     let alive = true;
@@ -33,6 +37,7 @@ export default function Object3D({ kind, id = kind, className = "", pose, zoom, 
     engine().then((m) => {
       if (alive) handle.current = m.mount(el, kind, id, pose, zoom);
       if (follow) handle.current?.lively(true);
+      if (latest.current) handle.current?.set(latest.current);
     }).catch(() => undefined);
     zone.addEventListener("pointermove", move);
     if (!follow) {
@@ -52,6 +57,10 @@ export default function Object3D({ kind, id = kind, className = "", pose, zoom, 
   useEffect(() => {
     if (spin) handle.current?.spin();
   }, [spin]);
+
+  useEffect(() => {
+    if (state) handle.current?.set(state);
+  }, [state]);
 
   return <canvas ref={ref} aria-hidden className={`block ${className}`} />;
 }

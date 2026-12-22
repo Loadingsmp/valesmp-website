@@ -1,0 +1,58 @@
+{
+ "evoker": [
+  "Przywoływacz",
+  "Totem nieśmiertelności, Szmaragd"
+ ],
+ "elder_guardian": [
+  "Prastrażnik",
+  "Mokra gąbka, Odłamek pryzmarynu, Zdobienie zbroi „Fala”"
+ ],
+ "panda": [
+  "Panda",
+  "Bambus"
+ ],
+ "blaze": [
+  "Płomyk",
+  "Płomienna różdżka"
+ ],
+ "iron_golem": [
+  "Żelazny golem",
+  "Sztabka żelaza, Mak"
+ ],
+ "creeper": [
+  "Creeper",
+  "Proch"
+ ],
+ "wither_skeleton": [
+  "Witherowy szkielet",
+  "Węgiel, Kość, Czaszka witherowego szkieleta"
+ ],
+ "cow": [
+  "Krowa",
+  "Skóra, Surowa wołowina"
+ ],
+ "pig": [
+  "Świnia",
+  "Surowa wieprzowina"
+ ],
+ "witch": [
+  "Wiedźma",
+  "Sproszkowany redstone, Jasnopył, Proch"
+ ],
+ "spider": [
+  "Pająk",
+  "Nić, Oko pająka"
+ ],
+ "skeleton": [
+  "Szkielet",
+  "Kość, Strzała, Łuk"
+ ],
+ "drowned": [
+  "Utopiec",
+  "Zgniłe mięso, Sztabka miedzi, Trójząb"
+ ],
+ "zombified_piglin": [
+  "Zzombifikowany piglin",
+  "Bryłka złota, Złoty miecz"
+ ]
+}

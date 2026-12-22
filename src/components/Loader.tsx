@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { calm } from "@/lib/calm";
 import { engine } from "@/lib/three";
-import { SPAWNERS } from "@/lib/catalog";
+import { languageReady, useShop } from "@/lib/shop";
 
 const SHADES = ["#1c1d21", "#18191d", "#202126"];
 const SEEN = "valesmp-loaded";
@@ -23,13 +23,16 @@ function jobs() {
     image("/art/creeper.png"),
     image("/art/fox.png"),
     engine().then((m) => new Promise<void>((r) => requestAnimationFrame(() => { m.prepare(); r(); }))),
-    ...SPAWNERS.slice(0, 4).map((s) => image(`https://mc-heads.net/avatar/${s.head}/8`)),
+    languageReady.then(() => undefined),
+    image("/ranks/vale.png"),
+    image("/ranks/letters.png"),
   ].map((p) => Promise.race([p.catch(() => undefined), new Promise<void>((r) => setTimeout(r, 6000))]));
 }
 
 export default function Loader({ onReveal, onDone }: { onReveal: () => void; onDone: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [shown, setShown] = useState(0);
+  const { t } = useShop();
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -111,13 +114,13 @@ export default function Loader({ onReveal, onDone }: { onReveal: () => void; onD
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[100]" role="progressbar" aria-valuenow={shown} aria-label="Loading the store">
+    <div className="fixed inset-0 z-[100]" role="progressbar" aria-valuenow={shown} aria-label={t("loading")}>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
       <div className={`absolute inset-0 flex flex-col items-center justify-center transition duration-300 ${leaving ? "scale-95 opacity-0" : ""}`}>
         <img src="/brand/logo.webp" alt="ValeSMP" className="w-[260px] md:w-[400px]" />
       </div>
       <div className={`absolute inset-x-6 bottom-5 flex items-end justify-between transition duration-300 md:inset-x-10 md:bottom-8 ${leaving ? "translate-y-6 opacity-0" : ""}`}>
-        <span className="pb-2 text-[15px] font-medium text-soft">Loading the store</span>
+        <span className="pb-2 text-[15px] font-medium text-soft">{t("loading")}</span>
         <span className="text-[72px] font-extrabold leading-none tracking-[-0.05em] tabular-nums md:text-[128px]">{shown}<span className="text-soft">%</span></span>
       </div>
     </div>

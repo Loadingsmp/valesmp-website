@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { useCart } from "@/lib/cart";
+import { useShop, type Word } from "@/lib/shop";
 import { EASE, Rise, Words } from "./Motion";
 
-const STEPS = [
-  ["Enter your name", "The one you play with. No password, no account."],
-  ["Pay with PayPal or card", "Prices are in US dollars."],
-  ["Look at your screen", "Online or not, your order finds you. If you are offline, it arrives when you join."],
-];
+const STEPS: [Word, Word][] = [["s1", "s1d"], ["s2", "s2d"], ["s3", "s3d"]];
 
 function Snow() {
   return (
@@ -28,28 +24,28 @@ function Snow() {
 export default function Delivery() {
   const box = useRef<HTMLDivElement>(null);
   const seen = useInView(box, { amount: 0.4 });
-  const { name } = useCart();
+  const { t, player } = useShop();
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!seen) return setOn(false);
-    let t: ReturnType<typeof setTimeout>;
+    let wait: ReturnType<typeof setTimeout>;
     const cycle = (show: boolean) => {
       setOn(show);
-      t = setTimeout(() => cycle(!show), show ? 4600 : 1100);
+      wait = setTimeout(() => cycle(!show), show ? 4600 : 1100);
     };
-    t = setTimeout(() => cycle(true), 500);
-    return () => clearTimeout(t);
+    wait = setTimeout(() => cycle(true), 500);
+    return () => clearTimeout(wait);
   }, [seen]);
   return (
     <section className="wrap py-16 md:py-28">
       <div className="grid gap-4 md:gap-5 lg:grid-cols-[1fr_1.25fr]">
         <Rise className="flex flex-col rounded-[32px] bg-white p-7 text-black md:rounded-[44px] md:p-11">
-          <h2 className="text-[40px] font-extrabold leading-[1.02] tracking-[-0.045em] md:text-[56px]"><Words text="Pay, then play" /></h2>
+          <h2 className="text-[40px] font-extrabold leading-[1.02] tracking-[-0.045em] md:text-[56px]"><Words text={t("pay")} /></h2>
           <ol className="mt-10 flex flex-1 flex-col justify-end gap-6">
-            {STEPS.map(([t, d]) => (
-              <li key={t} className="border-t-2 border-black pt-4">
-                <span className="block text-[20px] font-extrabold tracking-[-0.025em]">{t}</span>
-                <span className="mt-1 block text-[16px] leading-snug text-[#5b5b64]">{d}</span>
+            {STEPS.map(([a, b]) => (
+              <li key={a} className="border-t-2 border-black pt-4">
+                <span className="block text-[20px] font-extrabold tracking-[-0.025em]">{t(a)}</span>
+                <span className="mt-1 block text-[16px] leading-snug text-[#5b5b64]">{t(b)}</span>
               </li>
             ))}
           </ol>
@@ -71,7 +67,7 @@ export default function Delivery() {
               )}
               {on && (
                 <motion.span key="chat" className="absolute bottom-3 left-3 bg-black/75 px-3 py-1.5 font-px text-[16px] md:left-5 md:text-[24px]" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.9, duration: 0.5, ease: EASE }} exit={{ opacity: 0 }}>
-                  <span className="text-[#ffd84a]">STORE</span> <span className="text-[#b9bcc6]">&gt;</span> {name.trim() ? `${name.trim()}, you` : "You"} received 100x Panda Spawner
+                  <span className="text-[#ffd84a]">STORE</span> <span className="text-[#b9bcc6]">&gt;</span> {player ? `${player.name}, you` : "You"} received 100x Panda Spawner
                 </motion.span>
               )}
             </AnimatePresence>

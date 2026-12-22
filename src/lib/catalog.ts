@@ -29,19 +29,7 @@ export const BY_ID = C.BY_ID as Record<string, Item>;
 export const USERNAME = C.USERNAME as RegExp;
 export const MIN_ORDER_CENTS = C.MIN_ORDER_CENTS as number;
 
-export function usd(cents: number) {
-  return `$${(cents / 100).toFixed(2)}`;
-}
-
 export function shown(item: Item, quantity: number) {
   return C.shown(item, quantity) as string;
 }
 
-export function compact(n: number) {
-  if (n >= 1000) return `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k`;
-  return String(n);
-}
-
-export function headUrl(item: Item, size = 96) {
-  return `https://mc-heads.net/head/${item.head}/${size}`;
-}

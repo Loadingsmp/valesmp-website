@@ -11,8 +11,8 @@ let loading: Promise<PayPal> | null = null;
 let loadedFor = "";
 
 export function loadPayPal(clientId: string, currency: string): Promise<PayPal> {
-  if (loading && loadedFor === clientId) return loading;
-  loadedFor = clientId;
+  if (loading && loadedFor === clientId + currency) return loading;
+  loadedFor = clientId + currency;
   loading = new Promise((resolve, reject) => {
     document.querySelectorAll("script[data-paypal-sdk]").forEach((s) => s.remove());
     const s = document.createElement("script");

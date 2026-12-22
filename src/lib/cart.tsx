@@ -12,14 +12,11 @@ type Cart = {
   clear: () => void;
   open: boolean;
   setOpen: (v: boolean) => void;
-  name: string;
-  setName: (v: string) => void;
   bump: number;
 };
 
 const Ctx = createContext<Cart | null>(null);
 const KEY = "valesmp-cart-v2";
-const NAME = "valesmp-name";
 
 function load(): Line[] {
   try {
@@ -33,17 +30,11 @@ function load(): Line[] {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [raw, setRaw] = useState<Line[]>(load);
   const [open, setOpen] = useState(false);
-  const [name, setNameState] = useState(() => localStorage.getItem(NAME) || "");
   const [bump, setBump] = useState(0);
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(raw));
   }, [raw]);
-
-  const setName = useCallback((v: string) => {
-    setNameState(v);
-    localStorage.setItem(NAME, v);
-  }, []);
 
   const add = useCallback((item: Item, quantity = 1) => {
     setRaw((prev) => {
@@ -67,9 +58,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       lines,
       count: lines.reduce((s, l) => s + l.quantity, 0),
       total: lines.reduce((s, l) => s + l.item.cents * l.quantity, 0),
-      add, set, remove, clear, open, setOpen, name, setName, bump,
+      add, set, remove, clear, open, setOpen, bump,
     };
-  }, [raw, add, set, remove, clear, open, name, setName, bump]);
+  }, [raw, add, set, remove, clear, open, bump]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

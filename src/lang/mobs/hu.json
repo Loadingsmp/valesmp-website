@@ -1,0 +1,58 @@
+{
+ "evoker": [
+  "Idéző",
+  "Életmentés toteme, Smaragd"
+ ],
+ "elder_guardian": [
+  "Vén őrszem",
+  "Nedves szivacs, Prizmarinszilánk, Hullámos páncéldísz"
+ ],
+ "panda": [
+  "Panda",
+  "Bambusz"
+ ],
+ "blaze": [
+  "Őrláng",
+  "Lángrúd"
+ ],
+ "iron_golem": [
+  "Vasgólem",
+  "Vasrúd, Pipacs"
+ ],
+ "creeper": [
+  "Creeper",
+  "Puskapor"
+ ],
+ "wither_skeleton": [
+  "Withercsontváz",
+  "Szén, Csont, Withercsontváz-koponya"
+ ],
+ "cow": [
+  "Tehén",
+  "Bőr, Nyers marhahús"
+ ],
+ "pig": [
+  "Malac",
+  "Nyers disznóhús"
+ ],
+ "witch": [
+  "Boszorkány",
+  "Redstone-por, Izzókőpor, Puskapor"
+ ],
+ "spider": [
+  "Pók",
+  "Fonál, Pókszem"
+ ],
+ "skeleton": [
+  "Csontváz",
+  "Csont, Nyílvessző, Íj"
+ ],
+ "drowned": [
+  "Vízbefúlt",
+  "Rohadt hús, Rézrúd, Szigony"
+ ],
+ "zombified_piglin": [
+  "Élőhalott piglin",
+  "Aranyrög, Aranykard"
+ ]
+}

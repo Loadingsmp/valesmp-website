@@ -44,7 +44,7 @@ export const SPAWNERS = [
   spawner("wither_skeleton", "Wither Skeleton", 60, 5572, "Coal, Bones, Wither Skulls", "MHF_WSkeleton"),
   spawner("cow", "Cow", 57, 5276, "Leather, Beef", "b667c0e107be79d7679bfe89bbc57c6bf198ecb529a3295fcfdfd2f24408dca3"),
   spawner("pig", "Pig", 50, 4655, "Porkchops", "9b1760e3778f8087046b86bec6a0a83a567625f30f0d6bce866d4bed95dba6c1"),
-  spawner("witch", "Witch", 45, 4226, "Redstone, Glowstone, Gunpowder", "8aa986a6e1c2d88ff198ab2c3259e8d2674cb83a6d206f883bad2c8ada819"),
+  spawner("witch", "Witch", 45, 4226, "Redstone, Glowstone, Gunpowder", "20e13d18474fc94ed55aeb7069566e4687d773dac16f4c3f8722fc95bf9f2dfa"),
   spawner("spider", "Spider", 45, 4159, "String, Spider Eyes", "35e248da2e108f09813a6b848a0fcef111300978180eda41d3d1a7a8e4dba3c3"),
   spawner("skeleton", "Skeleton", 37, 3401, "Bones, Arrows, Bows", "MHF_Skeleton"),
   spawner("drowned", "Drowned", 35, 3228, "Rotten Flesh, Copper, Tridents", "c84df79c49104b198cdad6d99fd0d0bcf1531c92d4ab6269e40b7d3cbbb8e98c"),

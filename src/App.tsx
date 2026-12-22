@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { CartProvider } from "@/lib/cart";
+import { ShopProvider, useShop } from "@/lib/shop";
+import Login from "@/components/Login";
+import Prefs from "@/components/Prefs";
 import { calm } from "@/lib/calm";
 import { api, testKey, type StoreConfig } from "@/lib/api";
 import Loader from "@/components/Loader";
@@ -30,6 +33,16 @@ function TestBanner() {
   return <div className="fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#ffc928] px-5 py-2.5 text-[14px] font-semibold text-black">PayPal sandbox test, no real money</div>;
 }
 
+function Sheets() {
+  const { sheet } = useShop();
+  return (
+    <AnimatePresence>
+      {sheet === "login" && <Login key="login" />}
+      {sheet === "prefs" && <Prefs key="prefs" />}
+    </AnimatePresence>
+  );
+}
+
 export default function App() {
   const [at, setAt] = useState<Page>(page);
   const [loading, setLoading] = useState(true);
@@ -56,6 +69,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={calm() ? "always" : "never"}>
+      <ShopProvider>
       <CartProvider>
         {at === "pick" ? (
           <Picker ready={ready} onOpen={open} />
@@ -74,6 +88,7 @@ export default function App() {
           </>
         ) : null}
         <CartDrawer />
+        <Sheets />
         <TestBanner />
         <AnimatePresence>
           {wipe && (
@@ -95,6 +110,7 @@ export default function App() {
         </AnimatePresence>
         {loading && <Loader onReveal={() => setReady(true)} onDone={() => setLoading(false)} />}
       </CartProvider>
+      </ShopProvider>
     </MotionConfig>
   );
 }

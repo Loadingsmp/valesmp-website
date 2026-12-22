@@ -1,0 +1,58 @@
+{
+ "evoker": [
+  "Uyandırıcı",
+  "Ölümsüzlük Totemi, Zümrüt"
+ ],
+ "elder_guardian": [
+  "Yaşlı Gardiyan",
+  "Islak Sünger, Prizmarin Parçacığı, Gelgit Zırh Süslemesi"
+ ],
+ "panda": [
+  "Panda",
+  "Bambu"
+ ],
+ "blaze": [
+  "Blaze",
+  "Blaze Çubuğu"
+ ],
+ "iron_golem": [
+  "Demir Golem",
+  "Demir Külçesi, Gelincik"
+ ],
+ "creeper": [
+  "Creeper",
+  "Barut"
+ ],
+ "wither_skeleton": [
+  "Wither İskeleti",
+  "Kömür, Kemik, Wither İskeleti Kafatası"
+ ],
+ "cow": [
+  "İnek",
+  "Deri, Çiğ İnek Eti"
+ ],
+ "pig": [
+  "Domuz",
+  "Çiğ Domuz Pirzolası"
+ ],
+ "witch": [
+  "Cadı",
+  "Redstone Tozu, Işık Taşı Tozu, Barut"
+ ],
+ "spider": [
+  "Örümcek",
+  "İp, Örümcek Gözü"
+ ],
+ "skeleton": [
+  "İskelet",
+  "Kemik, Ok, Yay"
+ ],
+ "drowned": [
+  "Boğuk",
+  "Çürük Et, Bakır Külçesi, Üçlü Mızrak"
+ ],
+ "zombified_piglin": [
+  "Zombileşmiş Piglin",
+  "Altın Parçası, Altın Kılıç"
+ ]
+}

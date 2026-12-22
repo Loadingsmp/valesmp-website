@@ -1,0 +1,58 @@
+{
+ "evoker": [
+  "Evocator",
+  "Totem al nemuririi, Smarald"
+ ],
+ "elder_guardian": [
+  "Mare străjer",
+  "Burete ud, Ciob de prismarin, Ornament de armură de maree"
+ ],
+ "panda": [
+  "Panda",
+  "Bambus"
+ ],
+ "blaze": [
+  "Dogoreală",
+  "Tijă dogoritoare"
+ ],
+ "iron_golem": [
+  "Golem de fier",
+  "Lingou de fier, Mac"
+ ],
+ "creeper": [
+  "Creeper",
+  "Praf de pușcă"
+ ],
+ "wither_skeleton": [
+  "Schelet wither",
+  "Cărbune, Os, Craniu de schelet wither"
+ ],
+ "cow": [
+  "Vacă",
+  "Piele, Carne de vită crudă"
+ ],
+ "pig": [
+  "Porc",
+  "Carne de porc crudă"
+ ],
+ "witch": [
+  "Vrăjitoare",
+  "Praf de redstone, Praf strălucitor, Praf de pușcă"
+ ],
+ "spider": [
+  "Păianjen",
+  "Ață, Ochi de păianjen"
+ ],
+ "skeleton": [
+  "Schelet",
+  "Os, Săgeată, Arc"
+ ],
+ "drowned": [
+  "Înecat",
+  "Carne putrezită, Lingou de cupru, Trident"
+ ],
+ "zombified_piglin": [
+  "Piglin zombificat",
+  "Pepită de aur, Sabie de aur"
+ ]
+}

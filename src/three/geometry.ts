@@ -81,6 +81,143 @@ export function pixelGeometry(rows: string[], letters: string, depth: number, be
   return g;
 }
 
+export function pixelObject(art: { rows: string[]; ramps: Record<string, [string, string, string]> }, depth: number, metalness: number, bevel = 0.2) {
+  const { rows, ramps } = art;
+  const letters = Object.keys(ramps).join("");
+  const w = Math.max(...rows.map((r) => r.length));
+  const h = rows.length;
+  const at = (x: number, y: number) => rows[y]?.[x] ?? ".";
+  const full = (x: number, y: number) => letters.includes(at(x, y));
+  const res = 8;
+  const canvas = document.createElement("canvas");
+  canvas.width = w * res;
+  canvas.height = h * res;
+  const c = canvas.getContext("2d")!;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!full(x, y)) continue;
+    const [light, mid, dark] = ramps[at(x, y)];
+    const lit = !full(x, y - 1) || !full(x - 1, y);
+    const shade = !full(x, y + 1) || !full(x + 1, y);
+    c.fillStyle = lit && !shade ? light : shade && !lit ? dark : mid;
+    c.fillRect(x * res, y * res, res, res);
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.magFilter = THREE.NearestFilter;
+  map.anisotropy = 4;
+  map.repeat.set(1 / w, 1 / h);
+  map.offset.set(0.5, 0.5);
+  const g = pixelGeometry(rows, letters, depth, bevel);
+  const pos = g.attributes.position;
+  const nor = g.attributes.normal;
+  const tint = new Float32Array(pos.count * 3);
+  const col = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i) + w / 2 - nor.getX(i) * 0.45;
+    const py = h / 2 - pos.getY(i) + nor.getY(i) * 0.45;
+    let best = "#";
+    let near = 9;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const cx = Math.floor(px) + dx;
+      const cy = Math.floor(py) + dy;
+      if (!full(cx, cy)) continue;
+      const d = Math.hypot(cx + 0.5 - px, cy + 0.5 - py);
+      if (d < near) {
+        near = d;
+        best = at(cx, cy);
+      }
+    }
+    col.set(ramps[best][Math.abs(nor.getZ(i)) > 0.3 ? 0 : 1]);
+    tint.set([col.r, col.g, col.b], i * 3);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(tint, 3));
+  const base = { metalness, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 };
+  const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial({ ...base, map }), new THREE.MeshPhysicalMaterial({ ...base, vertexColors: true })]);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
+
+const SIDES: { n: P3; u: P3; v: P3; light: number }[] = [
+  { n: [1, 0, 0], u: [0, 1, 0], v: [0, 0, 1], light: 1 },
+  { n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0], light: 1 },
+  { n: [0, 1, 0], u: [0, 0, 1], v: [1, 0, 0], light: 1 },
+  { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1], light: 0.8 },
+  { n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0], light: 1 },
+  { n: [0, 0, -1], u: [0, 1, 0], v: [1, 0, 0], light: 1 },
+];
+type P3 = [number, number, number];
+const SHADE = [0.42, 0.62, 0.82, 1];
+
+export class Voxels {
+  cells = new Map<number, string>();
+  id = (x: number, y: number, z: number) => (x + 128) * 65536 + (y + 128) * 256 + z + 128;
+  put(x: number, y: number, z: number, c: string) {
+    this.cells.set(this.id(Math.round(x), Math.round(y), Math.round(z)), c);
+  }
+  has(x: number, y: number, z: number) {
+    return this.cells.has(this.id(x, y, z));
+  }
+  cut(x: number, y: number, z: number) {
+    this.cells.delete(this.id(x, y, z));
+  }
+  box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, c: string | ((x: number, y: number, z: number) => string | null)) {
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) {
+      const k = typeof c === "string" ? c : c(x, y, z);
+      if (k) this.put(x, y, z, k);
+    }
+  }
+  ball(cx: number, cy: number, cz: number, r: number, c: (x: number, y: number, z: number) => string) {
+    const q = Math.ceil(r);
+    for (let x = -q; x <= q; x++) for (let y = -q; y <= q; y++) for (let z = -q; z <= q; z++) {
+      if (x * x + y * y + z * z <= r * r) this.put(cx + x, cy + y, cz + z, c(cx + x, cy + y, cz + z));
+    }
+  }
+  mesh(size: number, glowing: string[] = []) {
+    const pos: number[] = [];
+    const nor: number[] = [];
+    const col: number[] = [];
+    const index: number[] = [];
+    const lamp: number[] = [];
+    const c = new THREE.Color();
+    for (const [id, tone] of this.cells) {
+      const x = Math.floor(id / 65536) - 128;
+      const y = Math.floor((id % 65536) / 256) - 128;
+      const z = (id % 256) - 128;
+      const glow = glowing.includes(tone);
+      c.set(tone);
+      for (const { n, u, v, light } of SIDES) {
+        if (this.has(x + n[0], y + n[1], z + n[2])) continue;
+        const o = pos.length / 3;
+        const ao: number[] = [];
+        for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          const s1 = this.has(x + n[0] + u[0] * a, y + n[1] + u[1] * a, z + n[2] + u[2] * a);
+          const s2 = this.has(x + n[0] + v[0] * b, y + n[1] + v[1] * b, z + n[2] + v[2] * b);
+          const k = this.has(x + n[0] + u[0] * a + v[0] * b, y + n[1] + u[1] * a + v[1] * b, z + n[2] + u[2] * a + v[2] * b);
+          const level = s1 && s2 ? 0 : 3 - Number(s1) - Number(s2) - Number(k);
+          const m = glow ? 1 : SHADE[level] * light;
+          ao.push(level);
+          pos.push((x + (n[0] + u[0] * a + v[0] * b) / 2) * size, (y + (n[1] + u[1] * a + v[1] * b) / 2) * size, (z + (n[2] + u[2] * a + v[2] * b) / 2) * size);
+          nor.push(...n);
+          col.push(c.r * m, c.g * m, c.b * m);
+        }
+        const into = glow ? lamp : index;
+        if (ao[0] + ao[2] > ao[1] + ao[3]) into.push(o, o + 1, o + 2, o, o + 2, o + 3);
+        else into.push(o + 1, o + 2, o + 3, o + 1, o + 3, o);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex([...index, ...lamp]);
+    g.addGroup(0, index.length, 0);
+    g.addGroup(index.length, lamp.length, 1);
+    const mesh = new THREE.Mesh(g, [new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })]);
+    mesh.castShadow = mesh.receiveShadow = true;
+    return mesh;
+  }
+}
+
 export function boxes(list: [number, number, number, number, number, number][]) {
   const parts = list.map(([x, y, z, w, h, d]) => new THREE.BoxGeometry(w, h, d).translate(x, y, z));
   const g = mergeGeometries(parts)!;

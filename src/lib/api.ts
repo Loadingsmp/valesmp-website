@@ -21,5 +21,5 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-export type StoreConfig = { mode: "live" | "sandbox"; clientId: string | null; currency: string };
+export type StoreConfig = { mode: "live" | "sandbox"; clientId: string | null; currency: string; rates: Record<string, number>; country: string };
 export type Capture = { paid: boolean; queued: boolean; name?: string; items?: string[]; total?: string; currency?: string; order: string; error?: string };

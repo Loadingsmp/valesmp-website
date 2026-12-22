@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, animate, motion, useInView } from "framer-motion";
+import { animate, motion, useInView } from "framer-motion";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -30,21 +30,19 @@ export function Words({ text, delay = 0 }: { text: string; delay?: number }) {
 }
 
 export function Roll({ value, className = "" }: { value: string; className?: string }) {
-  const before = useRef(value);
-  const up = parseFloat(value.replace(/[^0-9.]/g, "")) >= parseFloat(before.current.replace(/[^0-9.]/g, ""));
-  useEffect(() => {
-    before.current = value;
-  }, [value]);
   const chars = [...value];
   return (
-    <span className={`inline-flex overflow-hidden tabular-nums ${className}`} aria-label={value}>
+    <span className={`inline-flex tabular-nums ${className}`} aria-label={value}>
       {chars.map((c, i) => (
-        <span key={chars.length - i} className="relative inline-block" aria-hidden>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={c} className="inline-block" initial={{ y: up ? "90%" : "-90%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: up ? "-90%" : "90%", opacity: 0 }} transition={{ duration: 0.38, ease: EASE, delay: i * 0.018 }}>
-              {c}
-            </motion.span>
-          </AnimatePresence>
+        <span key={`${chars.length - i}${/\d/.test(c) ? "" : c}`} aria-hidden className="relative inline-block overflow-hidden whitespace-pre">
+          {/\d/.test(c) ? (
+            <>
+              <span className="invisible">{c}</span>
+              <span className="roll absolute inset-x-0 top-0 flex flex-col" style={{ transform: `translateY(${-Number(c) * 10}%)`, transitionDelay: `${(chars.length - i) * 18}ms` }}>
+                {"0123456789".split("").map((d) => <span key={d}>{d}</span>)}
+              </span>
+            </>
+          ) : c}
         </span>
       ))}
     </span>

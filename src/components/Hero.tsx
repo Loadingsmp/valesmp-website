@@ -3,29 +3,11 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, Check, Copy } from "lucide-react";
 import Object3D from "./Object3D";
 import { SERVER_ADDRESS } from "@/lib/links";
-import { SPAWNERS } from "@/lib/catalog";
-import { EASE, Words } from "./Motion";
-
-const PIECES = [
-  { kind: "key" as const, id: "tools", pose: [0.3, -0.5, -0.5], box: "left-[2%] top-[4%] w-[46%]", depth: -140, delay: 0.1 },
-  { kind: "key" as const, id: "loot", pose: [0.3, 0.55, 0.55], box: "right-[-3%] top-[-4%] w-[50%]", depth: -40, delay: 0.2 },
-  { kind: "spawner" as const, id: SPAWNERS.find((s) => s.mob === "creeper")!.head!, pose: [0.36, -0.62, 0], box: "left-[21%] top-[28%] w-[58%]", depth: -220, delay: 0 },
-  { kind: "key" as const, id: "spawner", pose: [0.25, 0.5, -0.9], box: "left-[-4%] bottom-[-2%] w-[44%]", depth: -90, delay: 0.3 },
-  { kind: "key" as const, id: "netherite", pose: [0.3, -0.5, 0.7], box: "right-[-2%] bottom-[-6%] w-[46%]", depth: -170, delay: 0.25 },
-];
-
-function Piece({ p, scroll }: { p: (typeof PIECES)[number]; scroll: ReturnType<typeof useScroll>["scrollYProgress"] }) {
-  const y = useTransform(scroll, [0, 1], [0, p.depth]);
-  return (
-    <motion.div style={{ y }} className={`absolute aspect-square ${p.box}`}>
-      <motion.div className="h-full w-full" initial={{ opacity: 0, scale: 0.5, y: 80 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 70, damping: 13, delay: 0.2 + p.delay }}>
-        <Object3D kind={p.kind} id={p.id} pose={p.pose as [number, number, number]} follow className="h-full w-full" />
-      </motion.div>
-    </motion.div>
-  );
-}
+import { useShop } from "@/lib/shop";
+import { EASE } from "./Motion";
 
 function Address() {
+  const { t } = useShop();
   const [done, setDone] = useState(false);
   const copy = () =>
     navigator.clipboard.writeText(SERVER_ADDRESS).then(() => {
@@ -33,39 +15,44 @@ function Address() {
       setTimeout(() => setDone(false), 1600);
     }).catch(() => undefined);
   return (
-    <button onClick={copy} className="pill pill-dark h-14">
-      {done ? "Copied" : SERVER_ADDRESS}
-      {done ? <Check size={18} strokeWidth={2.6} className="text-go" /> : <Copy size={17} strokeWidth={2.4} className="text-soft" />}
+    <button onClick={copy} className="pill h-14 bg-black/20 hover:bg-black/35">
+      {done ? t("copied") : SERVER_ADDRESS}
+      {done ? <Check size={18} strokeWidth={2.8} /> : <Copy size={17} strokeWidth={2.4} />}
     </button>
   );
 }
 
 export default function Hero() {
+  const { t } = useShop();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
+  const word = useTransform(scrollYProgress, [0, 1], ["0%", "60%"]);
+  const land = useTransform(scrollYProgress, [0, 1], ["0%", "-12%"]);
+  const size = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
   return (
-    <section ref={ref} className="wrap relative grid items-center gap-6 pb-10 pt-[104px] lg:min-h-[min(100svh,900px)] lg:grid-cols-[1.05fr_1fr] lg:pb-16">
-      <motion.div style={{ y }} className="relative z-10">
-        <h1 className="text-[60px] font-extrabold leading-[0.95] tracking-[-0.055em] sm:text-[84px] lg:text-[112px] xl:text-[128px]">
-          <Words text="Survival shop" delay={0.1} />
-        </h1>
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.45 }}>
-          <p className="mt-6 max-w-[30ch] text-[20px] leading-snug text-soft md:text-[24px]">Ranks, spawners and crate keys, in your game seconds after you pay.</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#ranks" className="pill pill-white group h-14 px-8">
-              Start shopping
-              <ArrowDown size={18} strokeWidth={2.6} className="transition-transform duration-300 group-hover:translate-y-1" />
-            </a>
-            <Address />
-          </div>
+    <section id="top" ref={ref} className="relative h-[100svh] min-h-[620px] overflow-hidden rounded-b-[36px] bg-[#1f6fff] md:rounded-b-[56px]">
+      <motion.h1 style={{ y: word }} className="absolute inset-x-0 top-[84px] flex justify-center text-[24.5vw] font-extrabold leading-[0.95] tracking-[-0.07em] md:top-[64px] md:text-[min(23.4vw,46svh)]" aria-label="Survival">
+        {[..."Survival"].map((c, i) => (
+          <span key={i} aria-hidden className="-mx-[0.09em] -my-[0.12em] inline-block overflow-hidden px-[0.09em] py-[0.12em]">
+            <motion.span className="inline-block" initial={{ y: "120%" }} animate={{ y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.12 + i * 0.045 }}>{c}</motion.span>
+          </span>
+        ))}
+      </motion.h1>
+      <motion.div style={{ y: land, scale: size }} className="absolute inset-x-0 bottom-[17%] top-[17%] md:bottom-[2%] md:top-[15%]">
+        <motion.div className="h-full w-full" initial={{ y: "45%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.3, ease: EASE, delay: 0.1 }}>
+          <Object3D kind="hero" follow zoom={1.14} className="h-full w-full" />
         </motion.div>
       </motion.div>
-      <div className="relative mx-auto aspect-square w-full max-w-[640px]">
-        {PIECES.map((p) => (
-          <Piece key={p.id} p={p} scroll={scrollYProgress} />
-        ))}
-      </div>
+      <motion.div className="wrap absolute inset-x-0 bottom-7 flex flex-col gap-5 md:bottom-11 md:flex-row md:items-end md:justify-between" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.6 }}>
+        <p className="max-w-[30ch] text-[18px] font-medium leading-snug md:max-w-[26ch] md:text-[24px]">{t("heroText")}</p>
+        <div className="flex flex-wrap gap-2.5">
+          <Address />
+          <a href="#ranks" className="pill pill-white group h-14 px-8">
+            {t("start")}
+            <ArrowDown size={18} strokeWidth={2.6} className="transition-transform duration-300 group-hover:translate-y-1" />
+          </a>
+        </div>
+      </motion.div>
     </section>
   );
 }

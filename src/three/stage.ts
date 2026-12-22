@@ -9,6 +9,7 @@ export type View = {
   visible: boolean;
   lively: boolean;
   drawn: boolean;
+  fit: () => void;
 };
 
 const views = new Set<View>();
@@ -17,7 +18,11 @@ let env: THREE.Texture | null = null;
 let running = false;
 let last = 0;
 let frame = 0;
-let side = 0;
+let quality = 1;
+let slow = 0;
+let counted = 0;
+let wide = 0;
+let high = 0;
 
 function studio(r: THREE.WebGLRenderer) {
   const s = new THREE.Scene();
@@ -69,13 +74,13 @@ function draw(v: View) {
   const w = v.canvas.width;
   const h = v.canvas.height;
   if (!renderer || !w || !h) return;
-  const need = Math.max(w, h);
-  if (need > side) {
-    side = need;
-    renderer.setSize(side, side, false);
+  if (w > wide || h > high) {
+    wide = Math.max(wide, w);
+    high = Math.max(high, h);
+    renderer.setSize(wide, high, false);
   }
-  renderer.setViewport(0, side - h, w, h);
-  renderer.setScissor(0, side - h, w, h);
+  renderer.setViewport(0, high - h, w, h);
+  renderer.setScissor(0, high - h, w, h);
   renderer.setScissorTest(true);
   v.camera.aspect = w / h;
   v.camera.zoom = Math.min(1, w / h);
@@ -87,7 +92,20 @@ function draw(v: View) {
   v.drawn = true;
 }
 
+function judge(gap: number) {
+  if (gap > 300) return;
+  slow += gap;
+  if (++counted < 45) return;
+  const mean = slow / counted;
+  slow = counted = 0;
+  if (mean < 27 || quality <= 0.45) return;
+  quality *= 0.8;
+  for (const v of views) v.fit();
+}
+
 function loop(now: number) {
+  judge(now - last);
+  const dialog = document.querySelector("[role=dialog]");
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   frame++;
@@ -96,6 +114,7 @@ function loop(now: number) {
   for (const v of views) {
     if (!v.visible) continue;
     any = true;
+    if (dialog && v.drawn && !dialog.contains(v.canvas)) continue;
     v.tick(dt, now / 1000);
     if (v.lively || !v.drawn || (frame + i++) % 2 === 0) draw(v);
   }
@@ -112,9 +131,10 @@ export function wake() {
 
 export function join(v: View) {
   views.add(v);
-  const size = () => {
+  const size = v.fit = () => {
     const r = v.canvas.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const area = v.canvas.clientWidth * v.canvas.clientHeight;
+    const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1500000 / Math.max(1, area))) * quality;
     const w = Math.round(v.canvas.clientWidth * dpr);
     const h = Math.round(v.canvas.clientHeight * dpr);
     if (r.width && (v.canvas.width !== w || v.canvas.height !== h)) {

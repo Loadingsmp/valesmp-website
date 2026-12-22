@@ -1,0 +1,58 @@
+{
+ "evoker": [
+  "Magier",
+  "Totem der Unsterblichkeit, Smaragd"
+ ],
+ "elder_guardian": [
+  "Großwächter",
+  "Nasser Schwamm, Prismarinscherbe, Gezeiten-Rüstungsbesatz"
+ ],
+ "panda": [
+  "Panda",
+  "Bambus"
+ ],
+ "blaze": [
+  "Lohe",
+  "Lohenrute"
+ ],
+ "iron_golem": [
+  "Eisengolem",
+  "Eisenbarren, Mohn"
+ ],
+ "creeper": [
+  "Creeper",
+  "Schwarzpulver"
+ ],
+ "wither_skeleton": [
+  "Wither-Skelett",
+  "Kohle, Knochen, Wither-Skelettschädel"
+ ],
+ "cow": [
+  "Kuh",
+  "Leder, Rohes Rindfleisch"
+ ],
+ "pig": [
+  "Schwein",
+  "Rohes Schweinefleisch"
+ ],
+ "witch": [
+  "Hexe",
+  "Redstone-Staub, Leuchtsteinstaub, Schwarzpulver"
+ ],
+ "spider": [
+  "Spinne",
+  "Faden, Spinnenauge"
+ ],
+ "skeleton": [
+  "Skelett",
+  "Knochen, Pfeil, Bogen"
+ ],
+ "drowned": [
+  "Ertrunkener",
+  "Verrottetes Fleisch, Kupferbarren, Dreizack"
+ ],
+ "zombified_piglin": [
+  "Zombifizierter Piglin",
+  "Goldklumpen, Goldschwert"
+ ]
+}

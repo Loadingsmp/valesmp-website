@@ -1,3 +1,5 @@
+import { fixed } from "../shared/currency.js";
+
 const BASE = {
   live: "https://api-m.paypal.com",
   sandbox: "https://api-m.sandbox.paypal.com",
@@ -53,8 +55,9 @@ export async function call(mode, method, path, body, headers = {}, fetcher = fet
   return data;
 }
 
-export function orderBody(name, priced, money, shown, currency) {
-  const value = money(priced.total);
+export function orderBody(name, order, shown) {
+  const currency = order.code;
+  const value = fixed(order.total, currency);
   return {
     intent: "CAPTURE",
     purchase_units: [
@@ -68,12 +71,12 @@ export function orderBody(name, priced, money, shown, currency) {
           value,
           breakdown: { item_total: { currency_code: currency, value } },
         },
-        items: priced.lines.map((l) => ({
+        items: order.lines.map((l) => ({
           name: l.item.name.slice(0, 127),
           sku: l.item.id,
           description: shown(l.item, l.quantity).slice(0, 127),
           quantity: String(l.quantity),
-          unit_amount: { currency_code: currency, value: money(l.item.cents) },
+          unit_amount: { currency_code: currency, value: fixed(l.unit, currency) },
           category: "DIGITAL_GOODS",
         })),
       },

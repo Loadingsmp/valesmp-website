@@ -1,0 +1,58 @@
+{
+ "evoker": [
+  "mág",
+  "Totem nesmrtelnosti, Smaragd"
+ ],
+ "elder_guardian": [
+  "prastrážce",
+  "Mokrá mořská houba, Prismarínový střep, Ornament přílivu"
+ ],
+ "panda": [
+  "panda",
+  "Bambus"
+ ],
+ "blaze": [
+  "ohnivák",
+  "Ohnivá hůl"
+ ],
+ "iron_golem": [
+  "železný golem",
+  "Železný ingot, Vlčí mák"
+ ],
+ "creeper": [
+  "creeper",
+  "Střelný prach"
+ ],
+ "wither_skeleton": [
+  "wither kostlivec",
+  "Uhlí, Kost, Lebka wither kostlivce"
+ ],
+ "cow": [
+  "kráva",
+  "Kůže, Syrový steak"
+ ],
+ "pig": [
+  "prase",
+  "Syrová kotleta"
+ ],
+ "witch": [
+  "čarodějnice",
+  "Redstonový prášek, Světlitový prášek, Střelný prach"
+ ],
+ "spider": [
+  "pavouk",
+  "Vlákno, Pavoučí oko"
+ ],
+ "skeleton": [
+  "kostlivec",
+  "Kost, Šíp, Luk"
+ ],
+ "drowned": [
+  "utopenec",
+  "Shnilé maso, Měděný ingot, Trojzubec"
+ ],
+ "zombified_piglin": [
+  "zombie piglin",
+  "Zlatý nuget, Zlatý meč"
+ ]
+}

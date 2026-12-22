@@ -13,11 +13,11 @@ export default async function handler(req, res) {
   } catch (e) {
     console.error("capture", id, e?.status, e?.issue, e?.message);
     const declined = e?.issue === "INSTRUMENT_DECLINED";
-    return json(res, declined ? 402 : 502, { error: declined ? "Your payment method was declined. Please choose another one." : "PayPal could not finish the payment. Nothing was charged twice; please try again." , retry: declined });
+    return json(res, declined ? 402 : 502, { error: declined ? "Your payment method was declined. Please choose another one." : "PayPal could not finish the payment. Nothing was charged twice; please try again." , retry: declined, code: declined ? "eDeclined" : "eCapture" });
   }
   try {
     const out = await fulfil(m, order);
-    if (!out.paid) return json(res, 409, { error: `The payment is ${String(out.status).toLowerCase()}. Delivery starts once PayPal completes it.` });
+    if (!out.paid) return json(res, 409, { error: `The payment is ${String(out.status).toLowerCase()}. Delivery starts once PayPal completes it.`, code: "ePending" });
     return json(res, 200, out);
   } catch (e) {
     console.error("fulfil", id, e?.message);
