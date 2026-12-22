@@ -77,7 +77,7 @@ export function mount(canvas: HTMLCanvasElement, kind: Kind, id: string, pose?: 
   const calmSway = kind === "player" ? 0.04 : 0.16;
   const follow = kind === "player" ? 0.22 : kind === "hero" ? 0.32 : 0.7;
   const view: View = {
-    canvas, scene, camera, visible: false, lively: false, drawn: false, fit: () => undefined,
+    canvas, scene, camera, visible: false, lively: false, drawn: false, fit: () => undefined, at: 0,
     tick: (dt, t) => {
       const ease = 1 - Math.exp(-dt * 7);
       energy += (goal - energy) * ease;

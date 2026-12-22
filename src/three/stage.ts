@@ -10,6 +10,7 @@ export type View = {
   lively: boolean;
   drawn: boolean;
   fit: () => void;
+  at: number;
 };
 
 const views = new Set<View>();
@@ -17,10 +18,9 @@ let renderer: THREE.WebGLRenderer | null = null;
 let env: THREE.Texture | null = null;
 let running = false;
 let last = 0;
-let frame = 0;
 let quality = 1;
-let slow = 0;
-let counted = 0;
+let gaps: number[] = [];
+let woke = 0;
 let wide = 0;
 let high = 0;
 
@@ -92,31 +92,32 @@ function draw(v: View) {
   v.drawn = true;
 }
 
-function judge(gap: number) {
-  if (gap > 300) return;
-  slow += gap;
-  if (++counted < 45) return;
-  const mean = slow / counted;
-  slow = counted = 0;
-  if (mean < 27 || quality <= 0.45) return;
-  quality *= 0.8;
+function judge(gap: number, now: number) {
+  if (now - woke < 1500 || gap > 250) return;
+  gaps.push(gap);
+  if (gaps.length < 32) return;
+  const middle = gaps.sort((x, y) => x - y)[16];
+  gaps = [];
+  const next = middle > 26 ? Math.max(0.62, quality * Math.sqrt(22 / middle)) : middle < 17.5 ? Math.min(1, quality * 1.04) : quality;
+  if (next === quality) return;
+  quality = next;
   for (const v of views) v.fit();
 }
 
 function loop(now: number) {
-  judge(now - last);
+  judge(now - last, now);
   const dialog = document.querySelector("[role=dialog]");
-  const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  frame++;
   let any = false;
-  let i = 0;
   for (const v of views) {
     if (!v.visible) continue;
     any = true;
     if (dialog && v.drawn && !dialog.contains(v.canvas)) continue;
-    v.tick(dt, now / 1000);
-    if (v.lively || !v.drawn || (frame + i++) % 2 === 0) draw(v);
+    const rest = v.lively && v.canvas.width * v.canvas.height < 250000 ? 0 : 29;
+    if (v.drawn && now - v.at < rest) continue;
+    v.tick(Math.min(0.06, (now - v.at) / 1000), now / 1000);
+    v.at = now;
+    draw(v);
   }
   if (any && !calm()) requestAnimationFrame(loop);
   else running = false;
@@ -125,7 +126,8 @@ function loop(now: number) {
 export function wake() {
   if (running) return;
   running = true;
-  last = performance.now();
+  last = woke = performance.now();
+  gaps = [];
   requestAnimationFrame(loop);
 }
 
@@ -134,7 +136,7 @@ export function join(v: View) {
   const size = v.fit = () => {
     const r = v.canvas.getBoundingClientRect();
     const area = v.canvas.clientWidth * v.canvas.clientHeight;
-    const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1500000 / Math.max(1, area))) * quality;
+    const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1150000 / Math.max(1, area))) * quality;
     const w = Math.round(v.canvas.clientWidth * dpr);
     const h = Math.round(v.canvas.clientHeight * dpr);
     if (r.width && (v.canvas.width !== w || v.canvas.height !== h)) {
