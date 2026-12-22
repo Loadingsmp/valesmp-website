@@ -20,8 +20,6 @@ function jobs() {
     document.fonts.load("500 16px Onest").then(() => undefined),
     image("/brand/logo.webp"),
     image("/art/logo.png"),
-    image("/art/creeper.png"),
-    image("/art/fox.png"),
     engine().then((m) => new Promise<void>((r) => requestAnimationFrame(() => { m.prepare(); r(); }))),
     languageReady.then(() => undefined),
     image("/ranks/vale.png"),

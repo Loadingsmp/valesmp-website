@@ -7,7 +7,8 @@ import type { Item } from "./catalog";
 export type Word = keyof typeof en;
 type Dictionary = Record<Word, string>;
 type Mobs = Record<string, [string, string]>;
-export type Profile = { name: string; head: string };
+export type Profile = { name: string; head: string | null; cape: string | null };
+export type Found = Profile & { found: boolean | null };
 
 export const LANGUAGES: [string, string][] = [
   ["en", "English"], ["hu", "Magyar"], ["de", "Deutsch"], ["es", "Español"], ["fr", "Français"], ["it", "Italiano"], ["pt", "Português"],
@@ -39,7 +40,7 @@ export const languageReady = read(begin).catch((): [Dictionary, Mobs] => [en, {}
 function person(): Profile | null {
   try {
     const p = JSON.parse(localStorage.getItem("valesmp-player") || "null");
-    return p && typeof p.name === "string" && typeof p.head === "string" ? p : null;
+    return p && typeof p.name === "string" ? { name: p.name, head: null, cape: null, ...(/^[a-f0-9]{50,64}$/.test(p.head || "") ? p : {}) } : null;
   } catch {
     return null;
   }
@@ -59,6 +60,7 @@ type Shop = {
   whole: (n: number) => string;
   reload: () => Promise<StoreConfig>;
   player: Profile | null;
+  skin: string;
   setPlayer: (p: Profile | null) => void;
   sheet: "" | "login" | "prefs";
   setSheet: (s: "" | "login" | "prefs") => void;
@@ -70,7 +72,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState(begin);
   const [dict, setDict] = useState<[Dictionary, Mobs]>([en, {}]);
   const [chosen, setChosen] = useState(() => localStorage.getItem("valesmp-currency") || "");
-  const [guess, setGuess] = useState("USD");
+  const [guess, setGuess] = useState<string>(M.BASE);
   const [rates, setRates] = useState<Record<string, number>>({});
   const [player, setPlayerState] = useState<Profile | null>(person);
   const [sheet, setSheet] = useState<Shop["sheet"]>("");
@@ -87,6 +89,20 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     reload().catch(() => undefined);
   }, [reload]);
 
+  const setPlayer = useCallback((p: Profile | null) => {
+    if (p) localStorage.setItem("valesmp-player", JSON.stringify(p));
+    else localStorage.removeItem("valesmp-player");
+    setPlayerState(p);
+  }, []);
+
+  useEffect(() => {
+    const now = person();
+    if (!now) return;
+    api<Found>(`/api/player?name=${encodeURIComponent(now.name)}`)
+      .then((f) => f.head && person()?.name === now.name && setPlayer({ name: f.name, head: f.head, cape: f.cape }))
+      .catch(() => undefined);
+  }, [setPlayer]);
+
   useEffect(() => {
     let alive = true;
     document.documentElement.lang = lang;
@@ -97,7 +113,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const want = chosen || guess;
-  const currency = M.rateOf(want, rates) ? want : "USD";
+  const currency = M.rateOf(want, rates) ? want : (M.BASE as string);
 
   const value = useMemo<Shop>(() => {
     const digits = (M.CURRENCIES as Record<string, number>)[currency];
@@ -124,14 +140,11 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       whole: (n) => number.format(n),
       reload,
       player,
-      setPlayer: (p) => {
-        if (p) localStorage.setItem("valesmp-player", JSON.stringify(p));
-        else localStorage.removeItem("valesmp-player");
-        setPlayerState(p);
-      },
+      skin: `${player?.head || ""}|${player?.cape || ""}`,
+      setPlayer,
       sheet, setSheet,
     };
-  }, [lang, dict, currency, rates, player, sheet, reload]);
+  }, [lang, dict, currency, rates, player, setPlayer, sheet, reload]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

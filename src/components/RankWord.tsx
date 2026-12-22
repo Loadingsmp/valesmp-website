@@ -43,10 +43,15 @@ export const NAME_COLOURS: Record<Rank, [string, string]> = {
   premium: ["#22CFE6", "#4fdcef"], ultimate: ["#FF8A14", "#ffa549"], eternal: ["#B4B0FF", "#c8c5ff"], vale: ["#B2FF1C", "#c4ff52"],
 };
 
+const cellsOf = (text: string) => {
+  const { set, widths } = data.letters;
+  return [...text].map((c) => ({ i: set.indexOf(c), w: c === " " ? 4 : (widths[set.indexOf(c)] ?? 5) + 1 }));
+};
+export const tagWidth = (rank: Rank, name: string) => data[rank].w + 9 + cellsOf(name).reduce((s, c) => s + c.w, 0);
+
 export function PixelText({ text, from = "#ffffff", to = from, scale = 3, className = "" }: { text: string; from?: string; to?: string; scale?: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { set, widths } = data.letters;
-  const cells = [...text].map((c) => ({ i: set.indexOf(c), w: c === " " ? 4 : (widths[set.indexOf(c)] ?? 5) + 1 }));
+  const cells = cellsOf(text);
   const width = Math.max(1, cells.reduce((s, c) => s + c.w, 0));
   useEffect(() => {
     const el = ref.current!;

@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { api } from "@/lib/api";
-import { useShop, type Profile } from "@/lib/shop";
+import { useShop, type Found } from "@/lib/shop";
 import Object3D from "./Object3D";
 import { PixelText } from "./RankWord";
 import Sheet from "./Sheet";
-
-type Found = { found: boolean | null; name: string; head: string | null };
-const STEVE = "MHF_Steve";
 
 export default function Login() {
   const { t, player, setPlayer, setSheet } = useShop();
@@ -33,7 +30,7 @@ export default function Login() {
     const wait = setTimeout(() => {
       api<Found>(`/api/player?name=${encodeURIComponent(full)}`)
         .then((f) => alive && setHit(f))
-        .catch(() => alive && setHit({ found: null, name: full, head: bedrock ? null : full }))
+        .catch(() => alive && setHit({ found: null, name: full, head: null, cape: null }))
         .finally(() => alive && setBusy(false));
     }, 450);
     return () => {
@@ -42,15 +39,13 @@ export default function Login() {
     };
   }, [full, valid, bedrock]);
 
-  const head = hit?.head || STEVE;
   const shown = hit?.found ? hit.name : valid ? full : "";
   const bad = text.length > 0 && !valid;
   const missing = hit?.found === false;
   const close = () => setSheet("");
   const enter = () => {
     if (!valid || missing || busy) return;
-    const p: Profile = { name: hit?.found ? hit.name : full, head };
-    setPlayer(p);
+    setPlayer({ name: hit?.found ? hit.name : full, head: hit?.head || null, cape: hit?.cape || null });
     close();
   };
 
@@ -58,7 +53,7 @@ export default function Login() {
     <Sheet title={t("who")} onClose={close}>
       <div className="grid md:grid-cols-[300px_1fr]">
         <div className="relative h-[240px] overflow-hidden bg-[#1f6fff] md:h-auto md:min-h-[520px]">
-          <Object3D kind="player" zoom={1.45} state={`${head}|${shown}`} follow className="absolute inset-0 top-8 h-[calc(100%-32px)] w-full" />
+          <Object3D kind="player" zoom={1.45} state={`${hit?.head || ""}|${hit?.cape || ""}|${shown}`} follow className="absolute inset-0 top-8 h-[calc(100%-32px)] w-full" />
           <div className="absolute inset-x-0 top-5 flex justify-center md:top-12">
             {shown && <PixelText text={shown} scale={2} />}
           </div>

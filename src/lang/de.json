@@ -1,11 +1,11 @@
 {
 "pick":"Wähle deinen Spielmodus","pickText":"Ränge, Spawner und Schlüssel","soon":"Kommt bald",
 "ranks":"Ränge","keys":"Schlüssel","spawners":"Spawner","help":"Hilfe","cart":"Warenkorb","login":"Anmelden",
-"heroText":"Ränge, Spawner und Kistenschlüssel, Sekunden nach der Zahlung in deinem Spiel.","start":"Zum Shop","copied":"Kopiert",
+"heroText":"Ränge, Spawner und Kistenschlüssel, Sekunden nach der Zahlung in deinem Spiel.","playing":"{n} spielen gerade","start":"Zum Shop","copied":"Kopiert",
 "ranksSub":"Je 30 Tage. Kaufst du erneut, kommen die Tage dazu.","days":"für {n} Tage","homes":"Homes","slots":"Auktionsplätze","coins":"Coins pro Stunde","kits":"Kits pro Tag","instead":"statt {n}","afk":"auch wenn du AFK bist","kitGear":"Netherit-Ausrüstung, 21 Totems","kitFull":"komplettes Netherit-Set, 21 Totems","rankExtra":"Fliegen am Spawn, farbiger Name und ein höherer Platz in der Tabliste","get":"{name} holen","inCart":"Im Warenkorb",
 "keysSub":"Bei jeder Kiste wählst du die Belohnung selbst. Deine Schlüssel warten in /keys.","key":"{name}-Schlüssel","amount":"Anzahl: {n}","add":"In den Warenkorb",
 "key-common":"Wähle einen verzauberten Diamanthelm, Brustpanzer, Beinschutz, Stiefel, ein Schwert, eine Spitzhacke oder eine Axt.","key-tools":"Wähle ein Spezialwerkzeug: Bohrer, Erntegerät, Schaufel, Axt, Enderperle, Wassereimer oder Lavaeimer.","key-netherite":"Wähle ein verzaubertes Netherit-Rüstungsteil, Schwert, eine Spitzhacke oder Axt.","key-loot":"Wähle einen verzauberten goldenen Apfel, einen Streitkolben, einen Netheritspeer, einen Dreizack mit Sog oder eine Netheritspitzhacke.","key-spawner":"Jeder Schlüssel gibt dir einen Spawner nach Wahl: Skelett, Eisengolem, Panda, Lohe, Spinne, Kuh oder Creeper.",
-"spawnSub":"In 10er-Paketen und stapelbar. Zieh den Regler und sieh, was sie einbringen.","earns":"Spielgeld pro Stunde","drops":"Beute",
+"spawnSub":"In 100er-Paketen und stapelbar. Zieh den Regler und sieh, was sie einbringen.","earns":"Spielgeld pro Stunde","drops":"Beute",
 "pay":"Zahlen und losspielen","s1":"Melde dich mit deinem Namen an","s1d":"Java oder Bedrock. Kein Passwort, kein Konto.","s2":"Zahle mit PayPal oder Karte","s2d":"In der Währung deiner Wahl.","s3":"Schau auf deinen Bildschirm","s3d":"Deine Bestellung findet dich immer. Bist du offline, kommt sie, sobald du beitrittst.",
 "discord":"Auf Discord fragen",
 "q1":"Wann bekomme ich meine Items?","a1":"In wenigen Sekunden, wenn du am Spawn oder in der Survival-Welt bist. Bist du offline oder in der Lobby, wartet die Bestellung und kommt an, sobald du den Spawn oder die Survival-Welt betrittst.",
@@ -18,7 +18,7 @@
 "yourCart":"Dein Warenkorb","empty":"Hier ist noch nichts","keep":"Weiter einkaufen","total":"Gesamt","min":"Mindestbestellwert: {price}","loginPay":"Zum Bezahlen anmelden","itemsFor":"Deine Items gehen an","change":"Ändern","remove":"Entfernen","close":"Schließen",
 "thanks":"Danke","onWay":"Deine Bestellung ist unterwegs zu {name}. Betritt den Server, um sie zu bekommen.","order":"Bestellung {id}","back":"Zurück zum Shop","off":"Die Kasse wird gerade eingerichtet. Schau bitte bald wieder vorbei.","busy":"Zahlung wird abgeschlossen",
 "who":"Wer spielt?","whoText":"Kein Passwort nötig. Der Name sagt uns nur, wer die Items bekommt.","name":"Minecraft-Name","tag":"Gamertag","bad":"2 bis 16 Buchstaben, Zahlen oder _","missing":"Kein Spieler hat diesen Namen. Bitte prüfe die Schreibweise.","checking":"Wird geprüft","continue":"Weiter","logout":"Abmelden",
-"prefs":"Sprache und Währung","language":"Sprache","currency":"Währung","rate":"Die Preise sind in US-Dollar festgelegt und werden zum Tageskurs umgerechnet.",
+"prefs":"Sprache und Währung","language":"Sprache","currency":"Währung","rate":"Die Preise sind in britischen Pfund festgelegt und werden zum Tageskurs umgerechnet.",
 "eGeneric":"Etwas ist schiefgelaufen. Bitte versuche es erneut.","eDeclined":"Deine Zahlungsart wurde abgelehnt. Bitte wähle eine andere.","ePaypal":"PayPal konnte die Zahlung nicht starten. Bitte versuche es in einer Minute erneut.","eCapture":"PayPal konnte die Zahlung nicht abschließen. Versuche es erneut, es wird nicht doppelt abgebucht.","eStale":"Der Wechselkurs hat sich gerade geändert. Bitte prüfe den neuen Betrag und zahle erneut.","eLater":"Deine Zahlung ist durch. Deine Items werden gleich automatisch geliefert.","ePending":"PayPal prüft die Zahlung noch. Deine Items kommen, sobald das erledigt ist.",
 "loading":"Shop wird geladen"
 }

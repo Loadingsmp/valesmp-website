@@ -1,4 +1,3 @@
-export const CURRENCY: string;
 export const MIN_ORDER_CENTS: number;
 export const MAX_LINES: number;
 export const CATEGORIES: { id: string; name: string; blurb: string }[];

@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, Check, Copy } from "lucide-react";
 import Object3D from "./Object3D";
 import { SERVER_ADDRESS } from "@/lib/links";
 import { useShop } from "@/lib/shop";
+import { api } from "@/lib/api";
 import { EASE } from "./Motion";
 
 function Address() {
@@ -22,8 +23,29 @@ function Address() {
   );
 }
 
+function Playing() {
+  const { t, whole } = useShop();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const look = () => document.hidden || api<{ players: number | null }>("/api/online").then((r) => setN(r.players || 0)).catch(() => undefined);
+    look();
+    const every = setInterval(look, 60000);
+    return () => clearInterval(every);
+  }, []);
+  if (!n) return null;
+  return (
+    <motion.p className="mb-3 flex items-center gap-2.5 text-[16px] font-semibold md:text-[18px]" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+      <span className="relative grid h-3 w-3 place-items-center">
+        <motion.span className="absolute h-3 w-3 rounded-full bg-white" animate={{ scale: [1, 2.6], opacity: [0.7, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }} />
+        <span className="h-3 w-3 rounded-full bg-white" />
+      </span>
+      {t("playing", { n: whole(n) })}
+    </motion.p>
+  );
+}
+
 export default function Hero() {
-  const { t } = useShop();
+  const { t, skin, player } = useShop();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const word = useTransform(scrollYProgress, [0, 1], ["0%", "60%"]);
@@ -40,11 +62,14 @@ export default function Hero() {
       </motion.h1>
       <motion.div style={{ y: land, scale: size }} className="absolute inset-x-0 bottom-[17%] top-[17%] md:bottom-[2%] md:top-[15%]">
         <motion.div className="h-full w-full" initial={{ y: "45%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.3, ease: EASE, delay: 0.1 }}>
-          <Object3D kind="hero" follow zoom={1.14} className="h-full w-full" />
+          <Object3D kind="hero" state={`${skin}|${player?.name || ""}`} follow zoom={1.14} className="h-full w-full" />
         </motion.div>
       </motion.div>
       <motion.div className="wrap absolute inset-x-0 bottom-7 flex flex-col gap-5 md:bottom-11 md:flex-row md:items-end md:justify-between" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.6 }}>
-        <p className="max-w-[30ch] text-[18px] font-medium leading-snug md:max-w-[26ch] md:text-[24px]">{t("heroText")}</p>
+        <div>
+          <Playing />
+          <p className="max-w-[30ch] text-[18px] font-medium leading-snug md:max-w-[26ch] md:text-[24px]">{t("heroText")}</p>
+        </div>
         <div className="flex flex-wrap gap-2.5">
           <Address />
           <a href="#ranks" className="pill pill-white group h-14 px-8">

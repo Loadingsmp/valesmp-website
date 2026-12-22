@@ -1,11 +1,11 @@
 {
 "pick":"Válassz játékmódot","pickText":"Rangok, spawnerek és kulcsok","soon":"Hamarosan",
 "ranks":"Rangok","keys":"Kulcsok","spawners":"Spawnerek","help":"Segítség","cart":"Kosár","login":"Belépés",
-"heroText":"Rangok, spawnerek és ládakulcsok, fizetés után másodpercekkel nálad a játékban.","start":"Irány a bolt","copied":"Másolva",
+"heroText":"Rangok, spawnerek és ládakulcsok, fizetés után másodpercekkel nálad a játékban.","playing":"{n} játékos van fent","start":"Irány a bolt","copied":"Másolva",
 "ranksSub":"30 napra szólnak. Ha újra megveszed, a napok összeadódnak.","days":"{n} napra","homes":"Otthon","slots":"Aukciós hely","coins":"Coin óránként","kits":"Kit naponta","instead":"{n} helyett","afk":"AFK közben is","kitGear":"netherit felszerelés, 21 totem","kitFull":"teljes netherit szett, 21 totem","rankExtra":"Repülés a spawnon, színes név és előrébb a tabon","get":"{name} megvétele","inCart":"Már a kosárban",
 "keysSub":"Minden ládánál te választod a jutalmat. A kulcsaid a /keys menüben várnak.","key":"{name} kulcs","amount":"Mennyiség: {n}","add":"Kosárba",
 "key-common":"Választhatsz egy bűvölt gyémánt sisakot, mellvértet, nadrágot, csizmát, kardot, csákányt vagy fejszét.","key-tools":"Választhatsz egy különleges eszközt: fúró, arató, ásó, fejsze, végzetgyöngy, vizesvödör vagy lávásvödör.","key-netherite":"Választhatsz egy bűvölt netherit páncéldarabot, kardot, csákányt vagy fejszét.","key-loot":"Választhatsz bűvölt aranyalmát, buzogányt, netherit lándzsát, hullámlovas szigonyt vagy netherit csákányt.","key-spawner":"Kulcsonként egy spawnert választasz: csontváz, vasgólem, panda, őrláng, pók, tehén vagy creeper.",
-"spawnSub":"Tízes csomagokban, és egymásra rakhatók. Húzd a csúszkát, és meglátod, mennyit termelnek.","earns":"Játékbeli pénz óránként","drops":"Ezt dobja",
+"spawnSub":"Százas csomagokban, és egymásra rakhatók. Húzd a csúszkát, és meglátod, mennyit termelnek.","earns":"Játékbeli pénz óránként","drops":"Ezt dobja",
 "pay":"Fizetsz, és már játszol is","s1":"Lépj be a neveddel","s1d":"Java vagy Bedrock. Se jelszó, se fiók.","s2":"Fizess PayPallal vagy kártyával","s2d":"Abban a pénznemben, amit választasz.","s3":"Figyeld a képernyőt","s3d":"A rendelésed mindenképp megtalál. Ha nem vagy fent, belépéskor kapod meg.",
 "discord":"Kérdezz Discordon",
 "q1":"Mikor kapom meg?","a1":"Pár másodpercen belül, ha a spawnon vagy a survival világban vagy. Ha nem vagy fent, vagy a lobbiban állsz, a rendelés megvár, és azonnal megkapod, ahogy a spawnra vagy a survival világba lépsz.",
@@ -18,7 +18,7 @@
 "yourCart":"A kosarad","empty":"Itt még nincs semmi","keep":"Vásárlás folytatása","total":"Összesen","min":"A legkisebb rendelés {price}","loginPay":"Lépj be a fizetéshez","itemsFor":"Ő kapja a tárgyakat","change":"Módosítás","remove":"Törlés","close":"Bezárás",
 "thanks":"Köszönjük","onWay":"A rendelésed úton van {name} játékoshoz. Lépj fel a szerverre, és megkapod.","order":"Rendelés: {id}","back":"Vissza a boltba","off":"A fizetést épp most állítjuk be. Nézz vissza egy kicsit később.","busy":"Fizetés befejezése",
 "who":"Ki játszik?","whoText":"Jelszó nem kell. A név csak azt mondja meg, ki kapja a tárgyakat.","name":"Minecraft név","tag":"Gamertag","bad":"2–16 betű, szám vagy _","missing":"Nincs ilyen nevű játékos. Nézd meg, jól írtad-e.","checking":"Ellenőrzés","continue":"Tovább","logout":"Kilépés",
-"prefs":"Nyelv és pénznem","language":"Nyelv","currency":"Pénznem","rate":"Az árak dollárban vannak megadva, és napi árfolyamon számoljuk át őket.",
+"prefs":"Nyelv és pénznem","language":"Nyelv","currency":"Pénznem","rate":"Az árak angol fontban vannak megadva, és napi árfolyamon számoljuk át őket.",
 "eGeneric":"Valami nem sikerült. Próbáld újra.","eDeclined":"A fizetési módot elutasították. Válassz egy másikat.","ePaypal":"A PayPal nem tudta elindítani a fizetést. Próbáld újra egy perc múlva.","eCapture":"A PayPal nem tudta befejezni a fizetést. Próbáld újra, kétszer nem vonjuk le.","eStale":"Közben változott az árfolyam. Nézd meg az új végösszeget, és fizess újra.","eLater":"A fizetés sikerült. A tárgyaidat hamarosan automatikusan megkapod.","ePending":"A PayPal még ellenőrzi a fizetést. Amint kész, megkapod a tárgyaidat.",
 "loading":"Bolt betöltése"
 }

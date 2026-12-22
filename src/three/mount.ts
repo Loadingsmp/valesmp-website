@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { boot, join, makeScene, wake, type View } from "./stage";
-import { bed, hero, island, key, player, show, spawner, swords, type Model } from "./models";
+import { arrive, bed, hero, island, key, player, ranker, show, spawner, swords, type Model } from "./models";
 
-export type Kind = "key" | "spawner" | "stage" | "show" | "player" | "island" | "hero" | "swords" | "bed";
-export type Handle = { lively: (on: boolean) => void; look: (x: number, y: number) => void; spin: () => void; set: (state: string) => void; free: () => void };
+export type Kind = "key" | "spawner" | "stage" | "show" | "player" | "rank" | "arrive" | "island" | "hero" | "swords" | "bed";
+export type Handle = { lively: (on: boolean) => void; look: (x: number, y: number) => void; spin: () => void; set: (state: string) => void; rest: (on: boolean) => void; free: () => void };
 
 const POSE: Record<Kind, [number, number, number]> = {
   key: [0.42, -0.62, -0.62],
@@ -11,6 +11,8 @@ const POSE: Record<Kind, [number, number, number]> = {
   stage: [0.36, -0.62, 0],
   show: [0.32, -0.5, 0],
   player: [0.14, 0.42, 0],
+  rank: [0.16, 0.44, 0],
+  arrive: [0.12, 0.36, 0],
   island: [0.5, -0.62, 0],
   hero: [0.42, -0.62, 0],
   swords: [0.1, -0.35, 0],
@@ -24,7 +26,7 @@ export function prepare() {
 export function mount(canvas: HTMLCanvasElement, kind: Kind, id: string, pose?: [number, number, number], zoom = 1): Handle | null {
   if (!boot()) return null;
   const makers: Record<Kind, () => Model> = {
-    key: () => key(id), spawner: () => spawner(id), stage: () => spawner(id, true), show: () => show(id), player: () => player(id), island, hero, swords, bed,
+    key: () => key(id), spawner: () => spawner(id), stage: () => spawner(id, true), show: () => show(id), player, rank: () => ranker(id), arrive, island, hero, swords, bed,
   };
   const made = makers[kind]();
   const scene = makeScene();
@@ -74,10 +76,11 @@ export function mount(canvas: HTMLCanvasElement, kind: Kind, id: string, pose?: 
   let extra = 0;
   let push = 0;
   const shift = (kind.length * 1.7) % 6;
-  const calmSway = kind === "player" ? 0.04 : 0.16;
-  const follow = kind === "player" ? 0.22 : kind === "hero" ? 0.32 : 0.7;
+  const human = kind === "player" || kind === "rank" || kind === "arrive";
+  const calmSway = human ? 0.04 : 0.16;
+  const follow = human ? 0.22 : kind === "hero" ? 0.32 : 0.7;
   const view: View = {
-    canvas, scene, camera, visible: false, lively: false, drawn: false, fit: () => undefined, at: 0,
+    canvas, scene, camera, visible: false, lively: false, drawn: false, fit: () => undefined, at: 0, until: Infinity,
     tick: (dt, t) => {
       const ease = 1 - Math.exp(-dt * 7);
       energy += (goal - energy) * ease;
@@ -89,11 +92,22 @@ export function mount(canvas: HTMLCanvasElement, kind: Kind, id: string, pose?: 
       if (Math.abs(push) < 1.2) extra += (rest - extra) * ease * 0.6;
       tilt.rotation.x = rx + cy * follow * 0.6;
       turn.rotation.y = ry + Math.sin(t * 0.7 + shift) * calmSway + cx * follow + extra;
-      if (kind !== "player") tilt.position.y = Math.sin(t * 1.1 + shift) * made.size * 0.012;
-      const s = kind === "player" || kind === "hero" ? 1 : 1 + energy * 0.06;
+      if (!human) tilt.position.y = Math.sin(t * 1.1 + shift) * made.size * 0.012;
+      const s = human || kind === "hero" ? 1 : 1 + energy * 0.06;
       tilt.scale.setScalar(s);
       made.animate?.(t, energy, dt, { x: cx, y: cy });
     },
+  };
+  let still = false;
+  const stir = () => {
+    view.until = still ? performance.now() + 1600 : Infinity;
+    wake();
+  };
+  made.fresh = () => {
+    scene.traverse((o) => {
+      if (o instanceof THREE.DirectionalLight && o.castShadow) o.shadow.needsUpdate = true;
+    });
+    stir();
   };
   const leave = join(view);
   wake();
@@ -113,7 +127,11 @@ export function mount(canvas: HTMLCanvasElement, kind: Kind, id: string, pose?: 
     },
     set: (state) => {
       made.set?.(state);
-      wake();
+      stir();
+    },
+    rest: (on) => {
+      still = on;
+      stir();
     },
     free: leave,
   };

@@ -122,7 +122,7 @@ function Pay({ name, onDone, onError }: { name: string; onDone: (c: Capture) => 
 
 export default function CartDrawer() {
   const { lines, total, set, remove, open, setOpen, clear } = useCart();
-  const { t, price, show, minor, mob, player, sheet, setSheet } = useShop();
+  const { t, price, show, minor, mob, player, skin, sheet, setSheet } = useShop();
   const title = (item: Item, q: number) => {
     const base = item.category === "keys" ? t("key", { name: item.short }) : item.category === "spawners" ? `${mob(item).name} Spawner` : item.name;
     return q * item.unit === 1 ? base : `${q * item.unit}x ${base}`;
@@ -167,8 +167,8 @@ export default function CartDrawer() {
             {done ? (
               <div className="relative flex flex-1 flex-col items-center justify-center px-8 pb-10 text-center">
                 <Confetti />
-                <motion.img src="/brand/gift.png" alt="" className="pixel w-32" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 11 }} />
-                <h3 className="mt-7 text-[52px] font-extrabold leading-none tracking-[-0.05em]">{t("thanks")}</h3>
+                <Object3D kind="arrive" state={skin} follow className="h-[300px] w-full" />
+                <h3 className="mt-4 text-[52px] font-extrabold leading-none tracking-[-0.05em]">{t("thanks")}</h3>
                 {done.items && <p className="mt-5 max-w-[32ch] text-[19px] font-semibold leading-snug">{done.items.join(", ")}</p>}
                 <p className="mt-4 max-w-[32ch] text-[18px] leading-snug text-soft">{done.queued ? t("onWay", { name: done.name || "" }) : t("eLater")}</p>
                 <p className="mt-5 text-[14px] text-soft">{t("order", { id: done.order })}</p>

@@ -16,7 +16,7 @@ const MODES: Mode[] = [
 ];
 
 function ModeCard({ mode, i, ready, hot, onHot, onOpen }: { mode: Mode; i: number; ready: boolean; hot: boolean; onHot: (on: boolean) => void; onOpen: (r: DOMRect) => void }) {
-  const { t } = useShop();
+  const { t, skin, player } = useShop();
   const card = useRef<HTMLButtonElement>(null);
   const [nudge, setNudge] = useState(0);
   return (
@@ -35,6 +35,7 @@ function ModeCard({ mode, i, ready, hot, onHot, onOpen }: { mode: Mode; i: numbe
     >
       <Object3D
         kind={mode.kind}
+        state={mode.open ? `${skin}|${player?.name || ""}` : undefined}
         area={card}
         spin={nudge}
         zoom={mode.open ? 1.08 : 1}

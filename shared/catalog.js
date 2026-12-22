@@ -1,11 +1,10 @@
-export const CURRENCY = "USD";
 export const MIN_ORDER_CENTS = 100;
 export const MAX_LINES = 20;
 export const RANK_DAYS = 30;
 
 export const CATEGORIES = [
   { id: "ranks", name: "Ranks", blurb: "Monthly ranks with perks on every SMP server." },
-  { id: "spawners", name: "Spawners", blurb: "Stackable SmartSpawner spawners, sold in packs of 10." },
+  { id: "spawners", name: "Spawners", blurb: "Stackable SmartSpawner spawners, sold in packs of 100." },
   { id: "keys", name: "Crate Keys", blurb: "Keys go straight to your /keys balance. Every crate lets you pick your reward." },
 ];
 
@@ -22,33 +21,28 @@ const perks = (name, homes, slots, coins, kits, inside) => [
 ];
 
 export const RANKS = [
-  rank("rank-premium", "Premium", 799, "premium", 1, "#22CFE6", "#0FA3BE", "#0B5E70", perks("Premium", 7, 8, 60, 2, "netherite gear, 21 totems")),
-  rank("rank-ultimate", "Ultimate", 1299, "ultimate", 2, "#FF8A14", "#F07A0C", "#97430A", perks("Ultimate", 9, 10, 120, 3, "netherite gear, 21 totems")),
-  rank("rank-eternal", "Eternal", 1999, "eternal", 3, "#B4B0FF", "#7C74F0", "#3F3899", perks("Eternal", 12, 12, 180, 4, "netherite gear, 21 totems")),
-  rank("rank-vale", "Vale", 2999, "vale", 4, "#B2FF1C", "#5FB512", "#2C6408", perks("Vale", 15, 14, 240, 5, "full netherite set, 21 totems")),
+  rank("rank-premium", "Premium", 599, "premium", 1, "#22CFE6", "#0FA3BE", "#0B5E70", perks("Premium", 7, 8, 60, 2, "netherite gear, 21 totems")),
+  rank("rank-ultimate", "Ultimate", 999, "ultimate", 2, "#FF8A14", "#F07A0C", "#97430A", perks("Ultimate", 9, 10, 120, 3, "netherite gear, 21 totems")),
+  rank("rank-eternal", "Eternal", 1499, "eternal", 3, "#B4B0FF", "#7C74F0", "#3F3899", perks("Eternal", 12, 12, 180, 4, "netherite gear, 21 totems")),
+  rank("rank-vale", "Vale", 2299, "vale", 4, "#B2FF1C", "#5FB512", "#2C6408", perks("Vale", 15, 14, 240, 5, "full netherite set, 21 totems")),
 ];
 
 const spawner = (mob, name, cents, perHour, drops, head) => ({
-  id: `spawner-${mob.replace(/_/g, "-")}`, category: "spawners", name: `${name} Spawner`, short: name, cents, unit: 10, max: 100,
+  id: `spawner-${mob.replace(/_/g, "-")}`, category: "spawners", name: `${name} Spawner`, short: name, cents, unit: 100, max: 10,
   mob, perHour, drops, stack: 64, head,
   commands: [`smartspawner give %player% ${mob} %amount%`],
 });
 
 export const SPAWNERS = [
-  spawner("evoker", "Evoker", 1450, 135000, "Totems of Undying, Emeralds", "630ce775edb65db8c2741bdfae84f3c0d0285aba93afadc74900d55dfd9504a5"),
-  spawner("elder_guardian", "Elder Guardian", 354, 32948, "Wet Sponges, Prismarine, Tide Trims", "8df4fec3aa34ceddb025a42c9fc435a8029b062598b325322ba3cb5e5f351c1f"),
-  spawner("panda", "Panda", 250, 23276, "Bamboo", "d5c3d618a70cc062e2edfaed15173e2a32ab6d773cf6050452e1b97fc66fb388"),
-  spawner("blaze", "Blaze", 167, 15517, "Blaze Rods", "737623f79f7eb4f3f80da65b652cc44b2148eea41f9ffe2e86a23bdf49ab77b1"),
-  spawner("iron_golem", "Iron Golem", 137, 12724, "Iron Ingots, Poppies", "4271913a3fc8f56bdf6b90a4b4ed6a05c562ce0076b5344d444fb2b040ae57d"),
-  spawner("creeper", "Creeper", 100, 9310, "Gunpowder", "MHF_Creeper"),
-  spawner("wither_skeleton", "Wither Skeleton", 60, 5572, "Coal, Bones, Wither Skulls", "MHF_WSkeleton"),
-  spawner("cow", "Cow", 57, 5276, "Leather, Beef", "b667c0e107be79d7679bfe89bbc57c6bf198ecb529a3295fcfdfd2f24408dca3"),
-  spawner("pig", "Pig", 50, 4655, "Porkchops", "9b1760e3778f8087046b86bec6a0a83a567625f30f0d6bce866d4bed95dba6c1"),
-  spawner("witch", "Witch", 45, 4226, "Redstone, Glowstone, Gunpowder", "20e13d18474fc94ed55aeb7069566e4687d773dac16f4c3f8722fc95bf9f2dfa"),
-  spawner("spider", "Spider", 45, 4159, "String, Spider Eyes", "35e248da2e108f09813a6b848a0fcef111300978180eda41d3d1a7a8e4dba3c3"),
-  spawner("skeleton", "Skeleton", 37, 3401, "Bones, Arrows, Bows", "MHF_Skeleton"),
-  spawner("drowned", "Drowned", 35, 3228, "Rotten Flesh, Copper, Tridents", "c84df79c49104b198cdad6d99fd0d0bcf1531c92d4ab6269e40b7d3cbbb8e98c"),
-  spawner("zombified_piglin", "Zombified Piglin", 29, 2661, "Gold Nuggets, Golden Swords", "e935842af769380f78e8b8a88d1ea6ca2807c1e5693c2cf797456620833e936f"),
+  spawner("evoker", "Evoker", 2499, 135000, "Totems of Undying, Emeralds", "630ce775edb65db8c2741bdfae84f3c0d0285aba93afadc74900d55dfd9504a5"),
+  spawner("wither_skeleton", "Wither Skeleton", 2499, 5572, "Coal, Bones, Wither Skulls", "ba96e9d76bed30090ce6e2d8425996594eec6d68ac88cf07356e9814834243ec"),
+  spawner("panda", "Panda", 1899, 23276, "Bamboo", "d5c3d618a70cc062e2edfaed15173e2a32ab6d773cf6050452e1b97fc66fb388"),
+  spawner("blaze", "Blaze", 1899, 15517, "Blaze Rods", "737623f79f7eb4f3f80da65b652cc44b2148eea41f9ffe2e86a23bdf49ab77b1"),
+  spawner("skeleton", "Skeleton", 1899, 3401, "Bones, Arrows, Bows", "22795c3c6f36d67decf9a3195e128040bec5226b055f2b16d46fa19a9180e023"),
+  spawner("iron_golem", "Iron Golem", 1599, 12724, "Iron Ingots, Poppies", "4271913a3fc8f56bdf6b90a4b4ed6a05c562ce0076b5344d444fb2b040ae57d"),
+  spawner("creeper", "Creeper", 1399, 9310, "Gunpowder", "ba5e95735a3f3772b1b485e1502807ae396a72c61bfd36ab41fa71bec2f64aa2"),
+  spawner("witch", "Witch", 1399, 4226, "Redstone, Glowstone, Gunpowder", "20e13d18474fc94ed55aeb7069566e4687d773dac16f4c3f8722fc95bf9f2dfa"),
+  spawner("spider", "Spider", 1399, 4159, "String, Spider Eyes", "35e248da2e108f09813a6b848a0fcef111300978180eda41d3d1a7a8e4dba3c3"),
 ];
 
 const key = (id, name, cents, crate, unit, colour, picks) => ({
@@ -57,11 +51,11 @@ const key = (id, name, cents, crate, unit, colour, picks) => ({
 });
 
 export const KEYS = [
-  key("key-common", "Common", 99, "common", 1, "#C9D1D9", "Pick one enchanted diamond helmet, chestplate, leggings, boots, sword, pickaxe or axe."),
-  key("key-tools", "Tools", 199, "tools-crate", 1, "#FFD34D", "Pick one special tool: drill, harvester, shovel, axe, ender pearl, water bucket or lava bucket."),
-  key("key-netherite", "Netherite", 249, "netherite", 1, "#B07CFF", "Pick one enchanted netherite armour piece, sword, pickaxe or axe."),
-  key("key-loot", "Loot", 299, "loot-crate", 1, "#FF6B6B", "Pick an enchanted golden apple, a mace, a netherite spear, a riptide trident or a netherite pickaxe."),
-  key("key-spawner", "Spawner", 249, "spawner-crate", 10, "#3498DB", "Each key picks one spawner: skeleton, iron golem, panda, blaze, spider, cow or creeper."),
+  key("key-common", "Common", 100, "common", 1, "#C9D1D9", "Pick one enchanted diamond helmet, chestplate, leggings, boots, sword, pickaxe or axe."),
+  key("key-tools", "Tools", 149, "tools-crate", 1, "#FFD34D", "Pick one special tool: drill, harvester, shovel, axe, ender pearl, water bucket or lava bucket."),
+  key("key-netherite", "Netherite", 189, "netherite", 1, "#B07CFF", "Pick one enchanted netherite armour piece, sword, pickaxe or axe."),
+  key("key-loot", "Loot", 229, "loot-crate", 1, "#FF6B6B", "Pick an enchanted golden apple, a mace, a netherite spear, a riptide trident or a netherite pickaxe."),
+  key("key-spawner", "Spawner", 420, "spawner-crate", 10, "#3498DB", "Each key picks one spawner: skeleton, iron golem, panda, blaze, spider, cow or creeper."),
 ];
 
 export const ITEMS = [...RANKS, ...SPAWNERS, ...KEYS];
@@ -90,7 +84,7 @@ export function priceOrder(lines) {
     out.push({ item, quantity, cents: item.cents * quantity });
   }
   const total = out.reduce((s, l) => s + l.cents, 0);
-  if (total < MIN_ORDER_CENTS) throw new Error("The smallest order is $1.00.");
+  if (total < MIN_ORDER_CENTS) throw new Error("The smallest order is £1.00.");
   return { lines: out, total };
 }
 

@@ -119,24 +119,108 @@ export function buildIsland() {
   return v.mesh(0.25, [WINDOW, FIRE]);
 }
 
-export function buildPlinth() {
-  const v = new Voxels();
-  for (let x = -18; x <= 18; x++) for (let z = -18; z <= 18; z++) {
-    const r = Math.hypot(x, z) + Math.sin(Math.atan2(z, x) * 4) * 0.9;
-    if (r > 16.5) continue;
-    const deep = Math.round((1 - (r / 16.5) ** 2.2) * 11 + hash(x >> 1, 1, z >> 1) * 3 + 3);
-    for (let y = 0; y > -deep; y--) v.put(x, y, z, y === 0 ? GRASS(x, y, z) : y > -4 - hash(x, 5, z) * 2 ? DIRT(x, y, z) : STONE(x, y, z));
-    if (r < 15.8 || hash(x, 0, z) > 0.5) v.put(x, 1, z, SNOW(x, 1, z));
-    if (r < 14 && r > 7 && hash(x >> 2, 8, z >> 2) > 0.55) v.put(x, 2, z, SNOW(x, 2, z));
+type Tone = (x: number, y: number, z: number) => string;
+
+function disc(v: Voxels, R: number, top: Tone, side: Tone, core: Tone, deep = 11) {
+  for (let x = -R - 2; x <= R + 2; x++) for (let z = -R - 2; z <= R + 2; z++) {
+    const r = Math.hypot(x, z) + Math.sin(Math.atan2(z, x) * 5 + R) * 0.8;
+    if (r > R) continue;
+    const down = Math.round((1 - (r / R) ** 2.2) * deep + hash(x >> 1, 1, z >> 1) * 3 + 3);
+    for (let y = 0; y > -down; y--) v.put(x, y, z, y === 0 ? top(x, y, z) : y > -4 - hash(x, 5, z) * 2 ? side(x, y, z) : core(x, y, z));
   }
-  pine(v, -10, 2, -8, 26, 6);
-  pine(v, 10, 2, -9, 17, 5);
-  const gx = 7;
-  const gz = 5;
-  v.box(gx, 2, gz, gx + 4, 5, gz + 4, (x, _y, z) => (x === gx + 2 || z === gz + 2 ? "#ffd23f" : "#e8373f"));
-  v.box(gx, 6, gz, gx + 4, 6, gz + 4, (x, _y, z) => (x === gx + 2 || z === gz + 2 ? "#ffe07a" : "#ff5a5f"));
-  for (const [x, y] of [[1, 7], [0, 8], [1, 8], [3, 7], [4, 8], [3, 8], [2, 7]]) v.put(gx + x, y, gz + 2, "#ffd23f");
-  return v.mesh(0.82);
+}
+
+function crystal(v: Voxels, x: number, z: number, tall: number, wide: number, leanX: number, leanZ: number, tones: string[]) {
+  for (let y = 0; y < tall; y++) {
+    const part = y / tall;
+    const r = part < 0.62 ? wide : wide * (1 - (part - 0.62) / 0.42);
+    const cx = x + leanX * y;
+    const cz = z + leanZ * y;
+    for (let a = Math.floor(cx - r); a <= Math.ceil(cx + r); a++) for (let b = Math.floor(cz - r); b <= Math.ceil(cz + r); b++) {
+      const d = Math.abs(a - cx) + Math.abs(b - cz);
+      if (d > r * 1.25) continue;
+      const lit = a - cx + (b - cz) * 0.6;
+      v.put(a, y + 1, b, part > 0.86 ? tones[0] : lit < -r * 0.3 ? tones[1] : lit > r * 0.45 ? tones[3] : tones[2]);
+    }
+  }
+}
+
+export function buildPremium() {
+  const v = new Voxels();
+  const ice = of(["#c9f8ff", "#b2f1fb", "#d9fbff"]);
+  const stone = of(["#5f7f95", "#57748a", "#6a8ba1"]);
+  disc(v, 15, ice, (x, y, z) => (hash(x >> 1, y >> 1, z >> 1) > 0.78 ? "#4fe3f2" : stone(x, y, z)), (x, y, z) => (hash(x >> 1, y >> 1, z >> 1) > 0.84 ? "#35c9dd" : stone(x, y, z)));
+  const t = ["#ffffff", "#a9f6ff", "#45d8ea", "#1aa5bf"];
+  crystal(v, -10, -5, 27, 2.6, -0.1, -0.04, t);
+  crystal(v, -6, -9, 17, 2, 0.02, -0.12, t);
+  crystal(v, -12, 1, 10, 1.6, -0.2, 0.06, t);
+  crystal(v, 10, -6, 20, 2.3, 0.13, -0.05, t);
+  crystal(v, 12, 0, 9, 1.5, 0.2, 0.05, t);
+  crystal(v, 8, 9, 5, 1.2, 0.1, 0.1, t);
+  return v.mesh(0.95);
+}
+
+export function buildUltimate() {
+  const v = new Voxels();
+  const lava = of(["#ffb52e", "#ff8a1c", "#ffd24a"]);
+  const rock = of(["#3a3038", "#322931", "#443841", "#2c242b"]);
+  const crack = (x: number, z: number) => Math.abs(Math.sin(x * 0.42 + Math.sin(z * 0.5) * 1.5) + Math.cos(z * 0.38 - x * 0.17)) < 0.24;
+  disc(v, 15, (x, y, z) => (crack(x, z) && Math.hypot(x, z) > 5 ? lava(x, y, z) : rock(x, y, z)), rock, rock);
+  const post = (x: number, z: number, tall: number) => {
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+      const h = tall - Math.floor(hash(x + a, 2, z + b) * 5);
+      for (let y = 1; y <= h; y++) v.put(x + a, y, z + b, hash((x + a) * 3, y >> 1, (z + b) * 3) > 0.86 ? lava(x + a, y, z + b) : rock(x + a, y, z + b));
+      v.put(x + a, h + 1, z + b, a + b === 2 ? "#ffd24a" : "#5a4a54");
+    }
+  };
+  post(-12, -6, 24);
+  post(-9, -10, 15);
+  post(-13, 0, 9);
+  post(9, -8, 19);
+  post(11, -3, 11);
+  post(7, 9, 3);
+  for (const [x, z] of [[-3, 14], [-2, 14], [11, 8]]) for (let y = 0; y > -9 - x % 3; y--) v.put(x, y, z, lava(x, y, z));
+  return v.mesh(0.95, ["#ffb52e", "#ff8a1c", "#ffd24a"]);
+}
+
+export function buildEternal() {
+  const v = new Voxels();
+  const calcite = of(["#f4f1ff", "#e8e3fb", "#fbf9ff"]);
+  const bud = of(["#8f7ff0", "#7f6de6", "#a093f7", "#7262d8"]);
+  disc(v, 15, (x, y, z) => (Math.hypot(x, z) > 10.5 + hash(x, 3, z) * 2 ? calcite(x, y, z) : bud(x, y, z)), bud, of(["#4a3f9c", "#54489f", "#41378c"]));
+  const t = ["#ffffff", "#ded6ff", "#a797ff", "#6f5de0"];
+  for (const [x, z, h, w, a, b] of [[-11, -4, 18, 2.1, -0.16, -0.03], [-8, -8, 25, 2.4, -0.05, -0.08], [-13, 2, 9, 1.5, -0.24, 0.05], [9, -8, 22, 2.3, 0.08, -0.08], [12, -3, 14, 1.8, 0.2, -0.02], [13, 3, 7, 1.3, 0.24, 0.08], [-9, 9, 5, 1.2, -0.1, 0.12]]) crystal(v, x, z, h, w, a, b, t);
+  return v.mesh(0.95);
+}
+
+export function buildVale() {
+  const v = new Voxels();
+  const gold = of(["#ffcf3a", "#ffc021", "#ffd95c"]);
+  disc(v, 15, (x, y, z) => (Math.hypot(x, z) > 12.4 ? gold(x, y, z) : GRASS(x, y, z)), DIRT, STONE);
+  const t = ["#f4ffd9", "#c9ff5a", "#7fe02a", "#3f9e14"];
+  crystal(v, -10, -6, 30, 2.8, -0.08, -0.05, t);
+  crystal(v, 10, -7, 24, 2.5, 0.1, -0.05, t);
+  crystal(v, -12, 1, 13, 1.9, -0.2, 0.03, t);
+  crystal(v, 13, 0, 11, 1.7, 0.2, 0.05, t);
+  crystal(v, -5, -10, 16, 2, -0.02, -0.12, t);
+  for (const [x, z] of [[-8, 8], [9, 8], [3, 11], [-3, 10], [6, -4]]) {
+    v.put(x, 1, z, "#3f9e2f");
+    v.put(x, 2, z, hash(x, 1, z) > 0.5 ? "#ff8a1c" : "#ffffff");
+  }
+  return v.mesh(0.95);
+}
+
+export function buildLanding() {
+  const v = new Voxels();
+  disc(v, 16, GRASS, DIRT, STONE);
+  for (let x = -16; x <= 16; x++) for (let z = -16; z <= 16; z++) {
+    if (!v.has(x, 0, z)) continue;
+    v.put(x, 1, z, SNOW(x, 1, z));
+    if (Math.hypot(x, z) > 7 && Math.hypot(x, z) < 14 && hash(x >> 2, 8, z >> 2) > 0.55) v.put(x, 2, z, SNOW(x, 2, z));
+  }
+  pine(v, -11, 2, -7, 24, 6);
+  pine(v, 11, 2, -8, 17, 5);
+  return v.mesh(0.9);
 }
 
 export function buildBed() {

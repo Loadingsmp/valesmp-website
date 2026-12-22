@@ -1,5 +1,5 @@
 import { USERNAME, priceOrder, shown } from "../shared/catalog.js";
-import { localize } from "../shared/currency.js";
+import { BASE, localize } from "../shared/currency.js";
 import { rates } from "../server/rates.js";
 import { call, orderBody } from "../server/paypal.js";
 import { body, json, mode } from "../server/http.js";
@@ -11,8 +11,8 @@ export default async function handler(req, res) {
   if (!USERNAME.test(name)) return json(res, 400, { error: "Enter your Minecraft name (Bedrock players start it with a dot)." });
   let priced;
   try {
-    const code = String(b.currency || "USD");
-    priced = localize(priceOrder(b.lines), code, code === "USD" ? {} : await rates());
+    const code = String(b.currency || BASE);
+    priced = localize(priceOrder(b.lines), code, code === BASE ? {} : await rates());
   } catch (e) {
     return json(res, 400, { error: e.message });
   }

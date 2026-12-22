@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { boxes, headGeometry, pixelObject } from "./geometry";
 import { KEY_ART, SWORD } from "./masks";
-import { buildBed, buildIsland, buildPlinth, smoke, snowfall } from "./world";
+import { buildBed, buildEternal, buildIsland, buildLanding, buildPremium, buildUltimate, buildVale, smoke, snowfall } from "./world";
+import { STEVE, skinUrl } from "@/lib/skin";
 
 export type Look = { x: number; y: number };
 export type Model = {
@@ -10,6 +11,7 @@ export type Model = {
   free?: boolean;
   animate?: (time: number, energy: number, dt: number, look: Look) => void;
   set?: (state: string) => void;
+  fresh?: () => void;
 };
 
 const cache = new Map<string, unknown>();
@@ -50,12 +52,12 @@ const cage = () => once("cage", () => {
   return boxes(list);
 });
 
-const loader = new THREE.TextureLoader().setCrossOrigin("anonymous");
+const loader = new THREE.TextureLoader();
 
 async function fetchSkin(head: string) {
   for (let i = 0; i < 4; i++) {
     try {
-      const t = await loader.loadAsync(`https://mc-heads.net/skin/${head}${i ? `?again=${i}` : ""}`);
+      const t = await loader.loadAsync(skinUrl(head, i));
       t.magFilter = THREE.NearestFilter;
       t.minFilter = THREE.NearestFilter;
       t.generateMipmaps = false;
@@ -250,54 +252,290 @@ function person(map: THREE.Texture) {
   };
 }
 
-export function player(name: string): Model {
-  const root = new THREE.Group();
-  const ground = once("plinth", buildPlinth).clone();
-  ground.position.y = -17.2;
-  root.add(ground);
-  const stand = new THREE.Group();
-  stand.position.y = -16;
-  root.add(stand);
-  let p: ReturnType<typeof person> | null = null;
+function cloak(map: THREE.Texture) {
+  const g = limb(0, 0, 10, 16, 1, 0);
+  const s = g.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < s.count; i++) s.setY(i, 1 - (1 - s.getY(i)) * 2);
+  const cloth = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, roughness: 0.9, transparent: true, alphaTest: 0.3 }));
+  cloth.rotation.y = Math.PI;
+  cloth.position.set(0, -8, -0.5);
+  cloth.castShadow = true;
+  const hold = new THREE.Group();
+  hold.position.set(0, 24, -2.1);
+  hold.add(cloth);
+  return hold;
+}
+
+type Body = ReturnType<typeof person> & { cape: THREE.Group | null };
+
+function wearer(stand: THREE.Object3D, onto: () => void) {
   let want = "";
-  let hop = 1;
-  const load = (id: string) => {
-    want = id;
-    skin(id).then((map) => {
-      if (!map || want !== id) return;
-      if (p) stand.remove(p.root);
-      p = person(map);
-      stand.add(p.root);
-      hop = 0;
-    });
-  };
-  load(name === "player" ? "MHF_Steve" : name);
-  return {
-    root,
-    size: 45,
-    set: (s) => {
-      const [id] = s.split("|");
-      if (id !== want) load(id);
-      else hop = 0;
+  const out = {
+    body: null as Body | null,
+    load: (head: string, cape: string) => {
+      const id = `${head}|${cape}`;
+      if (want === id) return;
+      want = id;
+      Promise.all([skin(head || STEVE).then((m) => m || skin(STEVE)), cape ? skin(cape) : null]).then(([map, cloth]) => {
+        if (!map || want !== id) return;
+        if (out.body) stand.remove(out.body.root);
+        const made = person(map);
+        const c = cloth ? cloak(cloth) : null;
+        if (c) made.root.add(c);
+        out.body = { ...made, cape: c };
+        stand.add(made.root);
+        onto();
+      });
     },
-    animate: (t, _e, dt, look) => {
-      if (!p) return;
-      hop = Math.min(1, hop + dt * 1.15);
-      const up = Math.sin(Math.min(1, hop * 2) * Math.PI);
-      const wave = hop > 0.12 && hop < 0.98 ? Math.sin((hop - 0.12) * 1.16 * Math.PI) : 0;
-      p.root.position.y = up * 5;
-      p.root.rotation.y = (1 - hop) ** 3 * Math.PI * 2;
-      p.head.rotation.set(look.y * 0.3 + Math.sin(t * 1.3) * 0.025, look.x * 0.55, 0);
-      const sway = Math.sin(t * 1.6) * 0.045;
-      p.armR.rotation.set(sway - up * 0.5, 0, -0.06 - Math.abs(sway) * 0.5);
-      p.armL.rotation.set(-sway * (1 - wave), 0, 0.06 + Math.abs(sway) * 0.5 + wave * (2.45 + Math.sin(t * 13) * 0.28));
-      p.legR.rotation.x = up * 0.5;
-      p.legL.rotation.x = -up * 0.5;
+  };
+  return out;
+}
+
+const PODIUM: Record<string, () => THREE.Mesh> = { premium: buildPremium, ultimate: buildUltimate, eternal: buildEternal, vale: buildVale };
+const DUST: Record<string, string[]> = {
+  premium: ["#ffffff", "#a9f6ff", "#45d8ea"], ultimate: ["#ffd24a", "#ff8a1c", "#ff5a1c"], eternal: ["#ffffff", "#ded6ff", "#a797ff"], vale: ["#f4ffd9", "#c9ff5a", "#ffcf3a"],
+};
+
+function dust(colours: string[], n: number, rise: number, size: number) {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), n);
+  mesh.frustumCulled = false;
+  for (let i = 0; i < n; i++) mesh.setColorAt(i, new THREE.Color(colours[i % colours.length]));
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Euler();
+  const at = new THREE.Vector3();
+  const s = new THREE.Vector3();
+  return {
+    mesh,
+    tick: (t: number) => {
+      for (let i = 0; i < n; i++) {
+        const k = (t * rise * (0.7 + (i % 5) * 0.14) + i * 0.381) % 1;
+        const a = i * 2.4 + t * 0.22;
+        const r = 9.5 + ((i * 7) % 6) * 1.1;
+        s.setScalar(Math.max(0.001, Math.sin(k * Math.PI)) * size * (0.6 + (i % 3) * 0.3));
+        at.set(Math.cos(a) * r, k * 40 - 2, Math.sin(a) * r);
+        m.compose(at, q.setFromEuler(e.set(k * 5 + i, k * 4, 0)), s);
+        mesh.setMatrixAt(i, m);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
     },
   };
 }
 
-function floating(root: THREE.Group, keys: boolean) {
+function blade(raised: boolean) {
+  const s = once("sword", () => pixelObject(SWORD, 2.4, 0.35, 0.2)).clone();
+  s.position.y = 7;
+  const edge = new THREE.Group();
+  edge.rotation.y = raised ? 0.35 : Math.PI / 2;
+  edge.add(s);
+  const hold = new THREE.Group();
+  hold.add(edge);
+  hold.scale.setScalar(0.92);
+  hold.rotation.x = raised ? Math.PI - 0.18 : Math.PI / 2;
+  hold.position.set(0, -9.6, 0.4);
+  return hold;
+}
+
+export function ranker(rank: string): Model {
+  const root = new THREE.Group();
+  const ground = once(`podium-${rank}`, PODIUM[rank]).clone();
+  ground.position.y = -17.4;
+  root.add(ground);
+  const stand = new THREE.Group();
+  stand.position.y = -16.4;
+  root.add(stand);
+  const air = dust(DUST[rank], 26, rank === "ultimate" ? 0.2 : 0.09, rank === "ultimate" ? 0.8 : 1);
+  air.mesh.position.y = -16;
+  root.add(air.mesh);
+  let hop = 1;
+  let chosen = false;
+  const armed = rank === "ultimate" || rank === "vale";
+  const w = wearer(stand, () => {
+    hop = chosen ? 0 : 1;
+    if (armed) w.body!.armR.add(blade(rank === "vale"));
+    model.fresh?.();
+  });
+  w.load(STEVE, "");
+  const model: Model = {
+    root,
+    size: 47,
+    set: (s) => {
+      const [head, cape, on] = s.split("|");
+      w.load(head, cape);
+      const pick = on === "1";
+      if (pick && !chosen) hop = 0;
+      chosen = pick;
+    },
+    animate: (t, _e, dt, look) => {
+      air.tick(t);
+      const p = w.body;
+      if (!p) return;
+      hop = Math.min(1, hop + dt * (chosen ? 1.1 : 4));
+      const up = Math.sin(Math.min(1, hop * 1.8) * Math.PI);
+      const sway = Math.sin(t * 1.6) * 0.045;
+      const air2 = rank === "eternal" ? 3.6 + Math.sin(t * 1.3) * 1.1 : 0;
+      p.root.position.y = up * 4 + air2;
+      p.root.rotation.y = (1 - hop) ** 3 * Math.PI * 2;
+      p.head.rotation.set(look.y * 0.3 + Math.sin(t * 1.3) * 0.025, look.x * 0.5, 0);
+      p.legR.rotation.x = up * 0.5;
+      p.legL.rotation.x = -up * 0.5;
+      p.legR.rotation.z = p.legL.rotation.z = 0;
+      p.armR.rotation.set(sway - up * 0.5, 0, -0.07);
+      p.armL.rotation.set(-sway - up * 0.4, 0, 0.07);
+      if (rank === "premium") {
+        const wave = Math.max(0, Math.sin(((t % 6) / 6) * Math.PI * 2.4 - 0.3)) * (t % 6 < 2.8 ? 1 : 0);
+        p.armL.rotation.set(0, 0, 0.07 + wave * (2.4 + Math.sin(t * 12) * 0.25));
+      } else if (rank === "ultimate") {
+        p.armR.rotation.set(-0.75 + sway - up * 0.5, 0.18, -0.1);
+        p.legR.rotation.z = -0.07;
+        p.legL.rotation.z = 0.07;
+      } else if (rank === "eternal") {
+        p.armR.rotation.set(-0.35 + sway, 0, -0.62 + sway);
+        p.armL.rotation.set(-0.35 - sway, 0, 0.62 - sway);
+        p.legR.rotation.set(0.22 + sway * 2, 0, -0.05);
+        p.legL.rotation.set(-0.12 - sway * 2, 0, 0.05);
+      } else {
+        p.armR.rotation.set(-2.7 + sway - up * 0.2, 0, -0.32);
+        p.legR.rotation.z = -0.08;
+        p.legL.rotation.z = 0.08;
+      }
+      if (p.cape) p.cape.rotation.x = 0.16 + Math.abs(sway) * 1.4 + up * 0.6 + (rank === "eternal" ? 0.14 : 0);
+    },
+  };
+  return model;
+}
+
+export function player(): Model {
+  const root = new THREE.Group();
+  const ground = once("landing", buildLanding).clone();
+  ground.position.y = -17.2;
+  root.add(ground);
+  const stand = new THREE.Group();
+  stand.position.y = -15.8;
+  root.add(stand);
+  const flakes = snowfall(60, 44, 30, -16);
+  flakes.mesh.scale.setScalar(1);
+  root.add(flakes.mesh);
+  let hop = 1;
+  const w = wearer(stand, () => {
+    hop = 0;
+    model.fresh?.();
+  });
+  w.load(STEVE, "");
+  const model: Model = {
+    root,
+    size: 45,
+    set: (s) => {
+      const [head, cape] = s.split("|");
+      w.load(head, cape);
+      hop = Math.min(hop, hop > 0.9 ? 0 : hop);
+    },
+    animate: (t, _e, dt, look) => {
+      flakes.tick(t);
+      const p = w.body;
+      if (!p) return;
+      hop = Math.min(1, hop + dt * 1.15);
+      const up = Math.sin(Math.min(1, hop * 2) * Math.PI);
+      const wave = hop > 0.12 && hop < 0.98 ? Math.sin((hop - 0.12) * 1.16 * Math.PI) : 0;
+      stride(p, t, up, look);
+      p.root.rotation.y = (1 - hop) ** 3 * Math.PI * 2;
+      p.armL.rotation.z = 0.08 + wave * (2.45 + Math.sin(t * 13) * 0.28);
+    },
+  };
+  return model;
+}
+
+function stride(p: Body, t: number, up: number, look: Look) {
+  const sway = Math.sin(t * 1.6) * 0.045;
+  p.root.position.y = up * 5;
+  p.head.rotation.set(look.y * 0.3 + Math.sin(t * 1.3) * 0.025, look.x * 0.55, 0);
+  p.armR.rotation.set(sway - up * 0.5, 0, -0.06 - Math.abs(sway) * 0.5);
+  p.armL.rotation.set(-sway, 0, 0.08);
+  p.legR.rotation.x = up * 0.5;
+  p.legL.rotation.x = -up * 0.5;
+  if (p.cape) p.cape.rotation.x = 0.14 + Math.abs(sway) * 1.4 + up * 0.55;
+}
+
+const DROP = 3.4;
+const PANDA = "d5c3d618a70cc062e2edfaed15173e2a32ab6d773cf6050452e1b97fc66fb388";
+
+export function arrive(): Model {
+  const root = new THREE.Group();
+  const ground = once("landing", buildLanding).clone();
+  ground.position.y = -17.2;
+  root.add(ground);
+  const stand = new THREE.Group();
+  stand.position.y = -15.8;
+  root.add(stand);
+  const flakes = snowfall(70, 50, 34, -16);
+  root.add(flakes.mesh);
+  const w = wearer(stand, () => model.fresh?.());
+  w.load(STEVE, "");
+  const gifts = [...["loot", "tools", "netherite", "spawner"].map((id) => {
+    const k = key(id).root;
+    k.scale.setScalar(0.62);
+    k.rotation.z = -0.62;
+    return k;
+  }), (() => {
+    const s = spawner(PANDA).root;
+    s.scale.setScalar(0.62);
+    return s;
+  })()].map((o) => {
+    const hold = new THREE.Group();
+    hold.add(o);
+    root.add(hold);
+    return hold;
+  });
+  const n = 30;
+  const burst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), n);
+  burst.frustumCulled = false;
+  for (let i = 0; i < n; i++) burst.setColorAt(i, new THREE.Color(["#ffd84a", "#ffffff", "#5ee04a"][i % 3]));
+  root.add(burst);
+  const m = new THREE.Matrix4();
+  const model: Model = {
+    root,
+    size: 50,
+    set: (s) => {
+      const [head, cape] = s.split("|");
+      w.load(head, cape);
+    },
+    animate: (t, _e, _dt, look) => {
+      flakes.tick(t);
+      const turn = Math.floor(t / DROP);
+      const k = (t % DROP) / DROP;
+      const fall = Math.min(1, k / 0.42);
+      const held = k > 0.42 && k < 0.82;
+      const gone = Math.max(0, (k - 0.82) / 0.1);
+      const y = 40 - fall * fall * 19.5 + (held ? Math.sin((k - 0.42) * 26) * Math.exp(-(k - 0.42) * 16) * 2.4 : 0) - gone * 10;
+      gifts.forEach((g, i) => {
+        g.visible = i === turn % gifts.length && gone < 1;
+        g.position.set(0, y, 1.5);
+        g.rotation.y = t * 2.2;
+        g.scale.setScalar(Math.max(0.01, 1 - gone));
+      });
+      const b = (k - 0.86) / 0.14;
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.4;
+        const far = b > 0 ? (4 + (i % 4) * 3) * Math.sqrt(b) * 1.6 : 0;
+        const s = b > 0 ? (1 - b) * 1.3 : 0.001;
+        m.makeScale(s, s, s).setPosition(Math.cos(a) * far, 4 + Math.sin(i * 1.7) * far * 0.8, Math.sin(a) * far * 0.6 + 3);
+        burst.setMatrixAt(i, m);
+      }
+      burst.instanceMatrix.needsUpdate = true;
+      const p = w.body;
+      if (!p) return;
+      const reach = Math.min(1, k / 0.16) * (1 - Math.min(1, gone));
+      stride(p, t, b > 0 ? Math.sin(b * Math.PI) * 0.9 : 0, look);
+      p.head.rotation.x += -0.42 * reach;
+      const lift = -2.85 * reach * reach * (3 - 2 * reach);
+      p.armR.rotation.set(lift, 0, -0.06 + reach * 0.16);
+      p.armL.rotation.set(lift, 0, 0.06 - reach * 0.16);
+    },
+  };
+  return model;
+}
+
+function floating(root: THREE.Group, keys: boolean, ready: () => void) {
   const land = new THREE.Group();
   land.add(once("island", buildIsland).clone());
   const s = smoke(new THREE.Vector3(2, 6.4, -1.5));
@@ -305,6 +543,13 @@ function floating(root: THREE.Group, keys: boolean) {
   root.add(land);
   const snow = snowfall(keys ? 170 : 90, keys ? 34 : 19, 14, -9);
   root.add(snow.mesh);
+  const guest = new THREE.Group();
+  guest.position.set(1.35, 0.42, 4.1);
+  guest.rotation.y = 0.5;
+  guest.scale.setScalar(0.1);
+  land.add(guest);
+  const w = wearer(guest, () => ready());
+  let hop = 0;
   const ring = new THREE.Group();
   root.add(ring);
   const spinners = keys ? Object.keys(KEY_ART).map((id, i, all) => {
@@ -317,30 +562,41 @@ function floating(root: THREE.Group, keys: boolean) {
     ring.add(hold);
     return { hold, k, a: (i / all.length) * Math.PI * 2 };
   }) : [];
-  return (t: number, dt: number) => {
+  const set = (state: string) => {
+    const [head, cape, name] = state.split("|");
+    guest.visible = Boolean(name);
+    if (name) w.load(head, cape);
+  };
+  const tick = (t: number, dt: number, look: Look) => {
     s.tick(t);
     snow.tick(t);
     land.position.y = Math.sin(t * 0.8) * 0.18;
+    if (w.body && guest.visible) {
+      hop = (hop + dt / 5.5) % 1;
+      const up = hop < 0.12 ? Math.sin((hop / 0.12) * Math.PI) : 0;
+      const wave = hop > 0.14 && hop < 0.5 ? Math.sin(((hop - 0.14) / 0.36) * Math.PI) : 0;
+      stride(w.body, t, up, look);
+      w.body.armL.rotation.z = 0.08 + Math.min(1, wave * 1.8) * (2.45 + Math.sin(t * 12) * 0.28);
+    }
     for (const { hold, k, a } of spinners) {
-      const w = a + t * 0.28;
-      hold.position.set(Math.cos(w) * 9.8, 2.6 + Math.sin(w * 2 + a) * 1.5, Math.sin(w) * 9.8);
+      const o = a + t * 0.28;
+      hold.position.set(Math.cos(o) * 9.8, 2.6 + Math.sin(o * 2 + a) * 1.5, Math.sin(o) * 9.8);
       hold.rotation.y = t * 0.9 + a;
       k.animate?.(t, 0, dt, { x: 0, y: 0 });
     }
   };
+  return { tick, set };
 }
 
-export function island(): Model {
+function world(size: number, keys: boolean): Model {
   const root = new THREE.Group();
-  const tick = floating(root, false);
-  return { root, size: 17.5, animate: (t, _e, dt) => tick(t, dt) };
+  const f = floating(root, keys, () => model.fresh?.());
+  const model: Model = { root, size, set: f.set, animate: (t, _e, dt, look) => f.tick(t, dt, look) };
+  return model;
 }
 
-export function hero(): Model {
-  const root = new THREE.Group();
-  const tick = floating(root, true);
-  return { root, size: 22.5, animate: (t, _e, dt) => tick(t, dt) };
-}
+export const island = () => world(17.5, false);
+export const hero = () => world(22.5, true);
 
 export function swords(): Model {
   const root = new THREE.Group();

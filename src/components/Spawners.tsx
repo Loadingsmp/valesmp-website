@@ -10,8 +10,7 @@ import Face from "./Face";
 import { EASE, Rise, Roll, Words } from "./Motion";
 
 const BG: Record<string, string> = {
-  evoker: "#7b4be0", elder_guardian: "#1c5f8c", panda: "#2f9e4f", blaze: "#b3261e", iron_golem: "#d9663b", creeper: "#f2b705", wither_skeleton: "#c8553d",
-  cow: "#4f9d3a", pig: "#2f8fd8", witch: "#1f8a63", spider: "#d0402f", skeleton: "#3b62d9", drowned: "#e07a1f", zombified_piglin: "#7c2d5a",
+  evoker: "#7b4be0", wither_skeleton: "#c8553d", panda: "#2f9e4f", blaze: "#b3261e", skeleton: "#3b62d9", iron_golem: "#d9663b", creeper: "#f2b705", witch: "#1f8a63", spider: "#d0402f",
 };
 const START = SPAWNERS.findIndex((s) => s.mob === "panda");
 
@@ -19,7 +18,7 @@ export default function Spawners() {
   const { add } = useCart();
   const { t, price, mob, whole } = useShop();
   const [at, setAt] = useState(START);
-  const [n, setN] = useState(10);
+  const [n, setN] = useState(1);
   const [spin, setSpin] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const item = SPAWNERS[at];
@@ -40,7 +39,7 @@ export default function Spawners() {
             <Object3D kind="stage" id={SPAWNERS[START].head} state={item.head} spin={spin} follow className="absolute inset-x-0 bottom-0 h-[80%] w-full" />
           </motion.div>
           <div className="flex flex-col p-5 md:p-10 lg:p-12">
-            <div className="grid grid-cols-7 gap-1.5 md:gap-2" role="tablist" aria-label={t("spawners")}>
+            <div className="grid grid-cols-5 gap-1.5 md:gap-2" role="tablist" aria-label={t("spawners")}>
               {SPAWNERS.map((s, i) => (
                 <button key={s.id} role="tab" aria-selected={i === at} aria-label={mob(s).name} title={mob(s).name} onClick={() => setAt(i)} className="group relative grid aspect-square place-items-center rounded-[14px] md:rounded-[18px]">
                   {i === at && <motion.span layoutId="mob" className="absolute inset-0 rounded-[14px] bg-white md:rounded-[18px]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}

@@ -11,6 +11,7 @@ export type View = {
   drawn: boolean;
   fit: () => void;
   at: number;
+  until: number;
 };
 
 const views = new Set<View>();
@@ -111,6 +112,7 @@ function loop(now: number) {
   let any = false;
   for (const v of views) {
     if (!v.visible) continue;
+    if (v.drawn && now > v.until) continue;
     any = true;
     if (dialog && v.drawn && !dialog.contains(v.canvas)) continue;
     const rest = v.lively && v.canvas.width * v.canvas.height < 250000 ? 0 : 29;
@@ -153,6 +155,8 @@ export function join(v: View) {
     if (v.visible) wake();
   }, { rootMargin: "80px" });
   io.observe(v.canvas);
+  const spot = v.canvas.getBoundingClientRect();
+  v.visible = spot.top < innerHeight + 80 && spot.bottom > -80;
   size();
   return () => {
     ro.disconnect();

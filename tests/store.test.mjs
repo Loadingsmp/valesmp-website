@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { ITEMS, BY_ID, priceOrder, shown, money, USERNAME, SPAWNERS } from "../shared/catalog.js";
-import { CURRENCIES, convert, fixed, localize } from "../shared/currency.js";
+import { BASE, CURRENCIES, convert, fixed, localize } from "../shared/currency.js";
 import { orderBody } from "../server/paypal.js";
 import { sign, send } from "../server/intake.js";
 import { toDelivery, fulfil } from "../server/fulfil.js";
@@ -19,25 +19,24 @@ test("catalogue ids are unique and safe for the game server", () => {
   for (const s of SPAWNERS) assert.ok(s.head, s.id);
 });
 
-test("spawner prices follow the panda anchor of 25 USD per 100", () => {
-  const panda = BY_ID["spawner-panda"];
-  assert.equal(panda.cents * (100 / panda.unit), 2500);
-  for (const s of SPAWNERS) {
-    const want = 2500 * (s.perHour / panda.perHour) / 10;
-    assert.ok(Math.abs(s.cents - want) <= 1, `${s.id} ${s.cents} vs ${want}`);
-  }
+test("spawners cost what the price list says, per 100", () => {
+  const list = { evoker: 24.99, wither_skeleton: 24.99, panda: 18.99, blaze: 18.99, skeleton: 18.99, iron_golem: 15.99, creeper: 13.99, witch: 13.99, spider: 13.99 };
+  assert.deepEqual(Object.fromEntries(SPAWNERS.map((s) => [s.mob, s.cents / 100])), list);
+  for (const s of SPAWNERS) assert.equal(s.unit, 100);
+  assert.equal(BY_ID["key-common"].cents, 100);
+  assert.equal(BY_ID["key-spawner"].cents, 420);
+  assert.equal(BASE, "GBP");
 });
 
 test("orders are priced on the server, never from the client", () => {
   const p = priceOrder([{ id: "spawner-panda", quantity: 10, cents: 1 }, { id: "rank-vale", quantity: 1, price: 0 }]);
-  assert.equal(p.total, 250 * 10 + 2999);
+  assert.equal(p.total, 1899 * 10 + 2299);
   assert.throws(() => priceOrder([]), /empty/);
   assert.throws(() => priceOrder([{ id: "nope", quantity: 1 }]), /no longer sold/);
   assert.throws(() => priceOrder([{ id: "rank-vale", quantity: 2 }]), /between 1 and 1/);
   assert.throws(() => priceOrder([{ id: "key-loot", quantity: 1.5 }]), /between/);
   assert.throws(() => priceOrder([{ id: "key-loot", quantity: -1 }]), /between/);
   assert.throws(() => priceOrder([{ id: "key-loot", quantity: 1 }, { id: "key-loot", quantity: 1 }]), /twice/);
-  assert.throws(() => priceOrder([{ id: "spawner-zombified-piglin", quantity: 1 }]), /smallest order/);
   assert.throws(() => priceOrder(Array.from({ length: 21 }, (_, i) => ({ id: ITEMS[i % ITEMS.length].id, quantity: 1 }))));
 });
 
@@ -48,19 +47,19 @@ test("player names", () => {
 
 test("the PayPal order adds up", () => {
   const p = priceOrder([{ id: "spawner-evoker", quantity: 3 }, { id: "key-spawner", quantity: 2 }]);
-  const o = orderBody("Steve", localize(p, "USD"), shown);
+  const o = orderBody("Steve", localize(p, BASE), shown);
   const u = o.purchase_units[0];
   const sum = u.items.reduce((s, i) => s + Math.round(Number(i.unit_amount.value) * 100) * Number(i.quantity), 0);
   assert.equal(sum, p.total);
   assert.equal(u.amount.value, money(p.total));
   assert.equal(u.custom_id, "Steve");
   assert.equal(u.items[0].sku, "spawner-evoker");
-  assert.equal(u.items[0].description, "30x Evoker Spawner");
+  assert.equal(u.items[0].description, "300x Evoker Spawner");
   assert.equal(u.items[1].description, "20x Spawner Key");
 });
 
 test("every currency adds up at PayPal", () => {
-  const rates = { EUR: 0.93397, GBP: 0.79, HUF: 341.27, PLN: 4.1331, CZK: 23.1, SEK: 10.9, NOK: 11.2, DKK: 6.96, CHF: 0.89, CAD: 1.43, AUD: 1.6 };
+  const rates = { EUR: 0.93397, USD: 1.33, HUF: 341.27, PLN: 4.1331, CZK: 23.1, SEK: 10.9, NOK: 11.2, DKK: 6.96, CHF: 0.89, CAD: 1.43, AUD: 1.6 };
   const p = priceOrder([{ id: "spawner-evoker", quantity: 3 }, { id: "key-common", quantity: 7 }]);
   for (const [code, digits] of Object.entries(CURRENCIES)) {
     const order = localize(p, code, rates);
@@ -87,12 +86,12 @@ function paidOrder(over = {}) {
     purchase_units: [{
       reference_id: "valesmp",
       custom_id: "Steve",
-      amount: { currency_code: "USD", value: "79.99" },
+      amount: { currency_code: "USD", value: "54.99" },
       items: [
-        { sku: "spawner-panda", name: "Panda Spawner", quantity: "10", unit_amount: { value: "2.50", currency_code: "USD" } },
+        { sku: "spawner-panda", name: "Panda Spawner", quantity: "1", unit_amount: { value: "25.00", currency_code: "USD" } },
         { sku: "rank-vale", name: "Vale Rank", quantity: "1", unit_amount: { value: "29.99", currency_code: "USD" } },
       ],
-      payments: { captures: [{ id: "CAP123", status: "COMPLETED", amount: { value: "79.99", currency_code: "USD" } }] },
+      payments: { captures: [{ id: "CAP123", status: "COMPLETED", amount: { value: "54.99", currency_code: "USD" } }] },
     }],
     ...over,
   };
@@ -153,4 +152,36 @@ test("sandbox mode needs the exact test key", () => {
   assert.equal(mode({ headers: { "x-store-test": "k".repeat(31) + "x" } }, env), "live");
   assert.equal(mode({ headers: { "x-store-test": "k".repeat(32) } }, env), "sandbox");
   assert.equal(mode({ headers: { "x-store-test": "short" } }, { STORE_TEST_KEY: "short" }), "live");
+});
+
+test("a skin and a cape are read from the profile", async () => {
+  const { textures } = await import("../server/textures.js");
+  const id = "a".repeat(60);
+  const cape = "b".repeat(64);
+  const value = Buffer.from(JSON.stringify({ textures: { SKIN: { url: `http://textures.minecraft.net/texture/${id}` }, CAPE: { url: `http://textures.minecraft.net/texture/${cape}` } } })).toString("base64");
+  assert.deepEqual(textures({ properties: [{ name: "textures", value }] }), { head: id, cape });
+  assert.deepEqual(textures({ properties: [] }), { head: null, cape: null });
+  const other = Buffer.from(JSON.stringify({ textures: { SKIN: { url: "http://example.com/x.png" } } })).toString("base64");
+  assert.deepEqual(textures({ properties: [{ name: "textures", value: other }] }), { head: null, cape: null });
+});
+
+test("the player count is asked for and read in pieces", async () => {
+  const net = await import("node:net");
+  const { ping, hello, answer } = await import("../server/ping.js");
+  assert.equal(hello("abc", 25565).toString("hex"), "0a00ff050361626363dd010100");
+  const body = Buffer.from(JSON.stringify({ players: { online: 7, max: 100 }, description: "x".repeat(300) }));
+  const num = (n) => Buffer.from(n < 128 ? [n] : [(n & 127) | 128, n >> 7]);
+  const inner = Buffer.concat([num(0), num(body.length), body]);
+  const whole = Buffer.concat([num(inner.length), inner]);
+  assert.equal(answer(whole.subarray(0, 40)), null);
+  assert.equal(answer(whole).players.online, 7);
+  const server = net.createServer((s) => s.once("data", () => {
+    s.write(whole.subarray(0, 50));
+    setTimeout(() => s.write(whole.subarray(50)), 20);
+  }));
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  assert.equal((await ping("127.0.0.1", server.address().port)).players.online, 7);
+  const { port } = server.address();
+  server.close();
+  await assert.rejects(ping("127.0.0.1", port));
 });

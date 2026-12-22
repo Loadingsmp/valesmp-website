@@ -1,11 +1,11 @@
 {
 "pick":"Alege modul de joc","pickText":"Ranguri, spawnere și chei","soon":"În curând",
 "ranks":"Ranguri","keys":"Chei","spawners":"Spawnere","help":"Ajutor","cart":"Coș","login":"Intră",
-"heroText":"Ranguri, spawnere și chei de cufere, în jocul tău la câteva secunde după plată.","start":"Spre magazin","copied":"Copiat",
+"heroText":"Ranguri, spawnere și chei de cufere, în jocul tău la câteva secunde după plată.","playing":"{n} joacă acum","start":"Spre magazin","copied":"Copiat",
 "ranksSub":"Câte 30 de zile. Dacă cumperi din nou, zilele se adună.","days":"pentru {n} de zile","homes":"Case","slots":"Locuri la licitație","coins":"Coins pe oră","kits":"Kituri pe zi","instead":"în loc de {n}","afk":"chiar și când ești AFK","kitGear":"echipament de netherit, 21 de totemuri","kitFull":"set complet de netherit, 21 de totemuri","rankExtra":"Zbor la spawn, nume colorat și un loc mai sus în listă","get":"Ia {name}","inCart":"În coșul tău",
 "keysSub":"La fiecare cufăr alegi tu recompensa. Cheile tale te așteaptă în /keys.","key":"Cheie {name}","amount":"Cantitate: {n}","add":"Adaugă în coș",
 "key-common":"Alege un coif, o platoșă, pantaloni, cizme, o sabie, un târnăcop sau un topor de diamant, vrăjite.","key-tools":"Alege o unealtă specială: burghiu, secerătoare, lopată, topor, perlă de Ender, găleată cu apă sau găleată cu lavă.","key-netherite":"Alege o piesă de armură, o sabie, un târnăcop sau un topor de netherit, vrăjite.","key-loot":"Alege un măr auriu fermecat, un buzdugan, o suliță de netherit, un trident cu Propulsie sau un târnăcop de netherit.","key-spawner":"Fiecare cheie îți dă un spawner la alegere: schelet, golem de fier, panda, blaze, păianjen, vacă sau creeper.",
-"spawnSub":"În pachete de 10 și se pot suprapune. Mută cursorul și vezi cât produc.","earns":"Bani în joc pe oră","drops":"Lasă",
+"spawnSub":"În pachete de 100 și se pot suprapune. Mută cursorul și vezi cât produc.","earns":"Bani în joc pe oră","drops":"Lasă",
 "pay":"Plătești și joci","s1":"Intră cu numele tău","s1d":"Java sau Bedrock. Fără parolă, fără cont.","s2":"Plătește cu PayPal sau cardul","s2d":"În moneda pe care o alegi.","s3":"Uită-te la ecran","s3d":"Comanda ta te găsește mereu. Dacă ești offline, ajunge când intri.",
 "discord":"Întreabă pe Discord",
 "q1":"Când primesc obiectele?","a1":"În câteva secunde dacă ești la spawn sau în lumea survival. Dacă ești offline sau în lobby, comanda așteaptă și ajunge imediat ce intri la spawn sau în lumea survival.",
@@ -18,7 +18,7 @@
 "yourCart":"Coșul tău","empty":"Încă nu e nimic aici","keep":"Continuă cumpărăturile","total":"Total","min":"Comanda minimă este {price}","loginPay":"Intră ca să plătești","itemsFor":"Obiectele merg la","change":"Schimbă","remove":"Șterge","close":"Închide",
 "thanks":"Mulțumim","onWay":"Comanda ta e pe drum spre {name}. Intră pe server ca să o primești.","order":"Comanda {id}","back":"Înapoi la magazin","off":"Plata este în curs de configurare. Revino peste puțin timp.","busy":"Finalizăm plata",
 "who":"Cine joacă?","whoText":"Nu ai nevoie de parolă. Numele ne spune doar cine primește obiectele.","name":"Nume Minecraft","tag":"Gamertag","bad":"Între 2 și 16 litere, cifre sau _","missing":"Niciun jucător nu are acest nume. Verifică scrierea.","checking":"Verificare","continue":"Continuă","logout":"Ieși",
-"prefs":"Limbă și monedă","language":"Limbă","currency":"Monedă","rate":"Prețurile sunt stabilite în dolari americani și convertite la cursul zilei.",
+"prefs":"Limbă și monedă","language":"Limbă","currency":"Monedă","rate":"Prețurile sunt stabilite în lire sterline și convertite la cursul zilei.",
 "eGeneric":"Ceva nu a mers. Încearcă din nou.","eDeclined":"Metoda de plată a fost refuzată. Alege alta.","ePaypal":"PayPal nu a putut porni plata. Încearcă din nou peste un minut.","eCapture":"PayPal nu a putut finaliza plata. Încearcă din nou, nu plătești de două ori.","eStale":"Cursul tocmai s-a schimbat. Verifică noul total și plătește din nou.","eLater":"Plata a reușit. Obiectele sunt livrate automat în câteva clipe.","ePending":"PayPal încă verifică plata. Obiectele ajung imediat ce termină.",
 "loading":"Se încarcă magazinul"
 }

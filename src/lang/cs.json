@@ -1,11 +1,11 @@
 {
 "pick":"Vyber si herní režim","pickText":"Ranky, spawnery a klíče","soon":"Již brzy",
 "ranks":"Ranky","keys":"Klíče","spawners":"Spawnery","help":"Pomoc","cart":"Košík","login":"Přihlásit se",
-"heroText":"Ranky, spawnery a klíče k bednám, ve hře pár sekund po zaplacení.","start":"Do obchodu","copied":"Zkopírováno",
+"heroText":"Ranky, spawnery a klíče k bednám, ve hře pár sekund po zaplacení.","playing":"{n} právě hraje","start":"Do obchodu","copied":"Zkopírováno",
 "ranksSub":"Každý na 30 dní. Když ho koupíš znovu, dny se sečtou.","days":"na {n} dní","homes":"Domovy","slots":"Místa v aukci","coins":"Coiny za hodinu","kits":"Kity za den","instead":"místo {n}","afk":"i když jsi AFK","kitGear":"netheritové vybavení, 21 totemů","kitFull":"kompletní netheritový set, 21 totemů","rankExtra":"Létání na spawnu, barevné jméno a vyšší místo v seznamu hráčů","get":"Získat {name}","inCart":"V košíku",
 "keysSub":"U každé bedny si odměnu vybereš sám. Klíče na tebe čekají v /keys.","key":"Klíč {name}","amount":"Počet: {n}","add":"Přidat do košíku",
 "key-common":"Vyber si očarovanou diamantovou helmu, brnění, kalhoty, boty, meč, krumpáč nebo sekeru.","key-tools":"Vyber si speciální nástroj: vrták, sklízeč, lopatu, sekeru, enderovou perlu, kbelík vody nebo kbelík lávy.","key-netherite":"Vyber si očarovanou netheritovou část brnění, meč, krumpáč nebo sekeru.","key-loot":"Vyber si očarované zlaté jablko, palcát, netheritové kopí, trojzubec s Riptide nebo netheritový krumpáč.","key-spawner":"Každý klíč dá jeden spawner podle výběru: kostlivec, železný golem, panda, blaze, pavouk, kráva nebo creeper.",
-"spawnSub":"V balení po 10 a dají se skládat na sebe. Posuň jezdcem a uvidíš, kolik vydělají.","earns":"Herní peníze za hodinu","drops":"Kořist",
+"spawnSub":"V balení po 100 a dají se skládat na sebe. Posuň jezdcem a uvidíš, kolik vydělají.","earns":"Herní peníze za hodinu","drops":"Kořist",
 "pay":"Zaplať a hraj","s1":"Přihlas se svým jménem","s1d":"Java nebo Bedrock. Bez hesla a bez účtu.","s2":"Zaplať PayPalem nebo kartou","s2d":"V měně, kterou si vybereš.","s3":"Sleduj obrazovku","s3d":"Objednávka si tě vždy najde. Když jsi offline, dorazí, až se připojíš.",
 "discord":"Zeptat se na Discordu",
 "q1":"Kdy dostanu své věci?","a1":"Během pár sekund, pokud jsi na spawnu nebo ve světě survival. Když jsi offline nebo v lobby, objednávka počká a dorazí, jakmile vstoupíš na spawn nebo do světa survival.",
@@ -18,7 +18,7 @@
 "yourCart":"Tvůj košík","empty":"Zatím tu nic není","keep":"Pokračovat v nákupu","total":"Celkem","min":"Nejmenší objednávka je {price}","loginPay":"Pro platbu se přihlas","itemsFor":"Věci dostane","change":"Změnit","remove":"Odebrat","close":"Zavřít",
 "thanks":"Děkujeme","onWay":"Tvoje objednávka je na cestě k hráči {name}. Připoj se na server a dostaneš ji.","order":"Objednávka {id}","back":"Zpět do obchodu","off":"Platby právě nastavujeme. Zkus to o chvíli později.","busy":"Dokončujeme platbu",
 "who":"Kdo hraje?","whoText":"Heslo není potřeba. Jméno nám jen řekne, kdo věci dostane.","name":"Jméno v Minecraftu","tag":"Gamertag","bad":"2 až 16 písmen, číslic nebo _","missing":"Žádný hráč toto jméno nemá. Zkontroluj, jak je napsané.","checking":"Kontrola","continue":"Pokračovat","logout":"Odhlásit se",
-"prefs":"Jazyk a měna","language":"Jazyk","currency":"Měna","rate":"Ceny jsou stanoveny v amerických dolarech a přepočítány denním kurzem.",
+"prefs":"Jazyk a měna","language":"Jazyk","currency":"Měna","rate":"Ceny jsou stanoveny v britských librách a přepočítány denním kurzem.",
 "eGeneric":"Něco se pokazilo. Zkus to znovu.","eDeclined":"Platební metoda byla odmítnuta. Vyber jinou.","ePaypal":"PayPal nemohl platbu zahájit. Zkus to za minutu.","eCapture":"PayPal nemohl platbu dokončit. Zkus to znovu, dvakrát nezaplatíš.","eStale":"Kurz se právě změnil. Zkontroluj novou částku a zaplať znovu.","eLater":"Platba proběhla. Věci dorazí automaticky za okamžik.","ePending":"PayPal platbu ještě kontroluje. Věci dorazí, jakmile skončí.",
 "loading":"Načítání obchodu"
 }

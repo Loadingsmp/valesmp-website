@@ -1,11 +1,11 @@
 {
 "pick":"Oyun modunu seç","pickText":"Rütbeler, spawnerlar ve anahtarlar","soon":"Yakında",
 "ranks":"Rütbeler","keys":"Anahtarlar","spawners":"Spawnerlar","help":"Yardım","cart":"Sepet","login":"Giriş yap",
-"heroText":"Rütbeler, spawnerlar ve kasa anahtarları, ödemeden saniyeler sonra oyununda.","start":"Mağazaya git","copied":"Kopyalandı",
+"heroText":"Rütbeler, spawnerlar ve kasa anahtarları, ödemeden saniyeler sonra oyununda.","playing":"{n} kişi oynuyor","start":"Mağazaya git","copied":"Kopyalandı",
 "ranksSub":"Her biri 30 gün. Tekrar alırsan günler eklenir.","days":"{n} gün için","homes":"Ev","slots":"Müzayede yeri","coins":"Saatlik coin","kits":"Günlük kit","instead":"{n} yerine","afk":"AFK iken bile","kitGear":"netherit ekipman, 21 totem","kitFull":"tam netherit set, 21 totem","rankExtra":"Spawnda uçma, renkli isim ve oyuncu listesinde daha üst sıra","get":"{name} al","inCart":"Sepetinde",
 "keysSub":"Her kasada ödülü sen seçersin. Anahtarların /keys içinde bekler.","key":"{name} anahtarı","amount":"Adet: {n}","add":"Sepete ekle",
 "key-common":"Büyülü bir elmas miğfer, göğüslük, pantolon, bot, kılıç, kazma veya balta seç.","key-tools":"Özel bir alet seç: matkap, hasatçı, kürek, balta, ender incisi, su kovası veya lav kovası.","key-netherite":"Büyülü bir netherit zırh parçası, kılıç, kazma veya balta seç.","key-loot":"Büyülü altın elma, topuz, netherit mızrak, Riptide büyülü üç dişli mızrak veya netherit kazma seç.","key-spawner":"Her anahtar seçtiğin bir spawner verir: iskelet, demir golem, panda, blaze, örümcek, inek veya creeper.",
-"spawnSub":"10'lu paketler hâlinde, üst üste konabilir. Kaydırıcıyı oynat, ne kazandırdıklarını gör.","earns":"Saatlik oyun parası","drops":"Düşürdükleri",
+"spawnSub":"100'lü paketler hâlinde, üst üste konabilir. Kaydırıcıyı oynat, ne kazandırdıklarını gör.","earns":"Saatlik oyun parası","drops":"Düşürdükleri",
 "pay":"Öde ve oyna","s1":"İsminle giriş yap","s1d":"Java veya Bedrock. Şifre yok, hesap yok.","s2":"PayPal veya kartla öde","s2d":"Seçtiğin para biriminde.","s3":"Ekranına bak","s3d":"Siparişin seni her zaman bulur. Çevrimdışıysan sunucuya girince gelir.",
 "discord":"Discord'da sor",
 "q1":"Eşyalarımı ne zaman alırım?","a1":"Spawnda veya survival dünyasındaysan birkaç saniye içinde. Çevrimdışıysan ya da lobideysen sipariş bekler ve spawna veya survival dünyasına girdiğin anda gelir.",
@@ -18,7 +18,7 @@
 "yourCart":"Sepetin","empty":"Burada henüz bir şey yok","keep":"Alışverişe devam et","total":"Toplam","min":"En küçük sipariş {price}","loginPay":"Ödemek için giriş yap","itemsFor":"Eşyaların gideceği oyuncu","change":"Değiştir","remove":"Kaldır","close":"Kapat",
 "thanks":"Teşekkürler","onWay":"Siparişin yolda, alıcı: {name}. Almak için sunucuya gir.","order":"Sipariş {id}","back":"Mağazaya dön","off":"Ödeme şu anda kuruluyor. Lütfen biraz sonra tekrar gel.","busy":"Ödemen tamamlanıyor",
 "who":"Kim oynuyor?","whoText":"Şifre gerekmez. İsim bize yalnızca eşyaları kimin alacağını söyler.","name":"Minecraft ismi","tag":"Gamertag","bad":"2 ila 16 harf, rakam veya _","missing":"Bu isimde bir oyuncu yok. Lütfen yazımı kontrol et.","checking":"Kontrol ediliyor","continue":"Devam et","logout":"Çıkış yap",
-"prefs":"Dil ve para birimi","language":"Dil","currency":"Para birimi","rate":"Fiyatlar ABD doları olarak belirlenir ve günlük kurla çevrilir.",
+"prefs":"Dil ve para birimi","language":"Dil","currency":"Para birimi","rate":"Fiyatlar İngiliz sterlini olarak belirlenir ve günlük kurla çevrilir.",
 "eGeneric":"Bir şeyler ters gitti. Lütfen tekrar dene.","eDeclined":"Ödeme yöntemin reddedildi. Lütfen başka birini seç.","ePaypal":"PayPal ödemeyi başlatamadı. Bir dakika sonra tekrar dene.","eCapture":"PayPal ödemeyi tamamlayamadı. Tekrar dene, iki kez ücret alınmaz.","eStale":"Döviz kuru az önce değişti. Yeni toplamı kontrol edip tekrar öde.","eLater":"Ödemen alındı. Eşyaların birazdan otomatik olarak teslim edilir.","ePending":"PayPal ödemeyi hâlâ kontrol ediyor. Biter bitmez eşyaların gelir.",
 "loading":"Mağaza yükleniyor"
 }

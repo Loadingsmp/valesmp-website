@@ -1,4 +1,5 @@
 import { BY_ID, USERNAME, shown } from "../shared/catalog.js";
+import { BASE } from "../shared/currency.js";
 import { capture } from "./paypal.js";
 import { send } from "./intake.js";
 import { log, purchaseEmbed } from "./discord.js";
@@ -10,7 +11,7 @@ export function toDelivery(mode, order) {
   if (order.status !== "COMPLETED" || !cap || cap.status !== "COMPLETED") return null;
   const name = String(unit.custom_id || "");
   if (!USERNAME.test(name)) throw new Error("The order has no valid player name.");
-  const currency = cap.amount?.currency_code || unit.amount?.currency_code || "USD";
+  const currency = cap.amount?.currency_code || unit.amount?.currency_code || BASE;
   const lines = (unit.items || []).map((it) => {
     const item = BY_ID[it.sku];
     const quantity = Number(it.quantity);
