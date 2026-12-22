@@ -1,12 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
-import { ITEMS, BY_ID, priceOrder, shown, money, USERNAME, SPAWNERS } from "../shared/catalog.js";
-import { BASE, CURRENCIES, convert, fixed, localize } from "../shared/currency.js";
-import { orderBody } from "../server/paypal.js";
+import { createHash, createHmac } from "node:crypto";
+import { ITEMS, BY_ID, KEYS, priceOrder, shown, USERNAME, SPAWNERS } from "../shared/catalog.js";
+import { BASE, convert } from "../shared/currency.js";
+import { basket, compare, customer, itemOf, signed, title } from "../server/tebex.js";
 import { sign, send } from "../server/intake.js";
-import { toDelivery, fulfil } from "../server/fulfil.js";
-import { mode } from "../server/http.js";
+import { fulfil, split, toDelivery } from "../server/fulfil.js";
 
 test("catalogue ids are unique and safe for the game server", () => {
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
@@ -36,9 +35,9 @@ test("orders are priced on the server, never from the client", () => {
   assert.throws(() => priceOrder([]), /empty/);
   assert.throws(() => priceOrder([{ id: "nope", quantity: 1 }]), /no longer sold/);
   assert.throws(() => priceOrder([{ id: "rank-vale", quantity: 2 }]), /between 1 and 1/);
-  assert.throws(() => priceOrder([{ id: "key-loot", quantity: 1.5 }]), /between/);
-  assert.throws(() => priceOrder([{ id: "key-loot", quantity: -1 }]), /between/);
-  assert.throws(() => priceOrder([{ id: "key-loot", quantity: 1 }, { id: "key-loot", quantity: 1 }]), /twice/);
+  assert.throws(() => priceOrder([{ id: "key-vale", quantity: 1.5 }]), /between/);
+  assert.throws(() => priceOrder([{ id: "key-vale", quantity: -1 }]), /between/);
+  assert.throws(() => priceOrder([{ id: "key-vale", quantity: 1 }, { id: "key-vale", quantity: 1 }]), /twice/);
   assert.throws(() => priceOrder(Array.from({ length: 21 }, (_, i) => ({ id: ITEMS[i % ITEMS.length].id, quantity: 1 }))));
 });
 
@@ -47,87 +46,9 @@ test("player names", () => {
   for (const n of ["", "x", "bad name", "abcdefghijklmnopq", "..dot", "ü"]) assert.ok(!USERNAME.test(n), n);
 });
 
-test("the PayPal order adds up", () => {
-  const p = priceOrder([{ id: "spawner-evoker", quantity: 3 }, { id: "key-spawner", quantity: 2 }]);
-  const o = orderBody("Steve", localize(p, BASE), shown);
-  const u = o.purchase_units[0];
-  const sum = u.items.reduce((s, i) => s + Math.round(Number(i.unit_amount.value) * 100) * Number(i.quantity), 0);
-  assert.equal(sum, p.total);
-  assert.equal(u.amount.value, money(p.total));
-  assert.equal(u.custom_id, "Steve");
-  assert.equal(u.items[0].sku, "spawner-evoker");
-  assert.equal(u.items[0].description, "300x Evoker Spawner");
-  assert.equal(u.items[1].description, "20x Spawner Key");
-});
-
-test("every currency adds up at PayPal", () => {
-  const rates = { EUR: 0.93397, USD: 1.33, HUF: 341.27, PLN: 4.1331, CZK: 23.1, SEK: 10.9, NOK: 11.2, DKK: 6.96, CHF: 0.89, CAD: 1.43, AUD: 1.6 };
-  const p = priceOrder([{ id: "spawner-evoker", quantity: 3 }, { id: "key-common", quantity: 7 }]);
-  for (const [code, digits] of Object.entries(CURRENCIES)) {
-    const order = localize(p, code, rates);
-    const u = orderBody("Steve", order, shown).purchase_units[0];
-    const sum = u.items.reduce((s, i) => s + Math.round(Number(i.unit_amount.value) * 10 ** digits) * Number(i.quantity), 0);
-    assert.equal(fixed(sum, code), u.amount.value, code);
-    assert.equal(u.amount.currency_code, code);
-    if (digits === 0) assert.ok(!u.amount.value.includes("."), code);
-  }
-  assert.equal(convert({ cents: 2500 }, "HUF", rates), 8532);
-  assert.throws(() => convert({ cents: 2500 }, "HUF", {}));
-  assert.throws(() => convert({ cents: 2500 }, "XXX", { XXX: 1 }));
-});
-
 test("intake signature matches the ValeCore format", () => {
   const s = "a".repeat(64);
   assert.equal(sign(s, "1", "{}"), createHmac("sha256", s).update("1.{}").digest("hex"));
-});
-
-function paidOrder(over = {}) {
-  return {
-    id: "5O190127TN364715T",
-    status: "COMPLETED",
-    purchase_units: [{
-      reference_id: "valesmp",
-      custom_id: "Steve",
-      amount: { currency_code: "USD", value: "54.99" },
-      items: [
-        { sku: "spawner-panda", name: "Panda Spawner", quantity: "1", unit_amount: { value: "25.00", currency_code: "USD" } },
-        { sku: "rank-vale", name: "Vale Rank", quantity: "1", unit_amount: { value: "29.99", currency_code: "USD" } },
-      ],
-      payments: { captures: [{ id: "CAP123", status: "COMPLETED", amount: { value: "54.99", currency_code: "USD" } }] },
-    }],
-    ...over,
-  };
-}
-
-test("a paid order becomes a delivery", () => {
-  const d = toDelivery("live", paidOrder());
-  assert.equal(d.txn, "5O190127TN364715T");
-  assert.equal(d.lines[0].cents, 2500);
-  assert.equal(d.lines[0].shown, "100x Panda Spawner");
-  assert.equal(toDelivery("sandbox", paidOrder()).txn, "TEST-5O190127TN364715T");
-  assert.equal(toDelivery("live", paidOrder({ status: "APPROVED" })), null);
-  const foreign = paidOrder();
-  foreign.purchase_units[0].reference_id = "other";
-  assert.throws(() => toDelivery("live", foreign), /not a ValeSMP/);
-  const badName = paidOrder();
-  badName.purchase_units[0].custom_id = "x y";
-  assert.throws(() => toDelivery("live", badName), /player name/);
-});
-
-test("discord logs a purchase once, however often it is fulfilled", async () => {
-  const seen = new Set();
-  const logs = [];
-  const deps = {
-    send: async (o) => {
-      const fresh = !seen.has(o.txn);
-      seen.add(o.txn);
-      return { fresh, server: "spawn" };
-    },
-    log: async (e) => logs.push(e),
-  };
-  for (let i = 0; i < 5; i++) await fulfil("live", paidOrder(), deps);
-  assert.equal(logs.length, 1);
-  assert.match(logs[0].fields.find((f) => f.name === "Items").value, /100x Panda Spawner/);
 });
 
 test("intake falls through to the next server and stops on a refusal", async () => {
@@ -146,14 +67,6 @@ test("intake falls through to the next server and stops on a refusal", async () 
     return { ok: false, status: 401, json: async () => ({ ok: false, error: "signature" }) };
   }), /401/);
   assert.equal(hits.length, 1);
-});
-
-test("sandbox mode needs the exact test key", () => {
-  const env = { STORE_TEST_KEY: "k".repeat(32) };
-  assert.equal(mode({ headers: {} }, env), "live");
-  assert.equal(mode({ headers: { "x-store-test": "k".repeat(31) + "x" } }, env), "live");
-  assert.equal(mode({ headers: { "x-store-test": "k".repeat(32) } }, env), "sandbox");
-  assert.equal(mode({ headers: { "x-store-test": "short" } }, { STORE_TEST_KEY: "short" }), "live");
 });
 
 test("a skin and a cape are read from the profile", async () => {
@@ -186,4 +99,132 @@ test("the player count is asked for and read in pieces", async () => {
   const { port } = server.address();
   server.close();
   await assert.rejects(ping("127.0.0.1", port));
+});
+
+const packages = () => ITEMS.map((i, n) => ({ id: n + 1, ident: `pkg_1_${n + 1}`, name: title(i), base_price: i.cents / 100, total_price: i.cents / 100, currency: "GBP" }));
+
+function payment(over = {}) {
+  return {
+    transaction_id: "tbx-1234abcd5678",
+    status: { id: 1, description: "Complete" },
+    price_paid: { amount: 46.23, currency: "USD" },
+    payment_method: { name: "PayPal" },
+    customer: { username: { id: "1", username: "Steve" } },
+    products: [
+      { id: 3, name: "100x Panda Spawner", quantity: 2, custom: { player: "Steve", item: "rank-vale" } },
+      { id: 9, name: "Common Key", quantity: 5, custom: null },
+    ],
+    ...over,
+  };
+}
+
+test("every item has its own name at Tebex", () => {
+  assert.equal(new Set(ITEMS.map(title)).size, ITEMS.length);
+  assert.equal(title(BY_ID["spawner-evoker"]), "100x Evoker Spawner");
+  assert.equal(title(BY_ID["key-spawner"]), "10x Spawner Key");
+  assert.equal(title(BY_ID["rank-vale"]), "Vale Rank");
+  for (const i of ITEMS) assert.equal(itemOf(`  ${title(i).toUpperCase()} `), i);
+  assert.equal(itemOf("Something else"), null);
+  assert.deepEqual(KEYS.map((k) => k.short), ["Common", "Sapphire", "Spawner", "Blossom", "Vale"]);
+});
+
+test("a wrong price or a missing package is never sold", () => {
+  assert.deepEqual(compare(packages()).wrong, []);
+  const p = packages();
+  p[0].base_price = p[0].total_price = 0.01;
+  p[1].currency = "USD";
+  p.splice(2, 1);
+  const { found, wrong } = compare(p);
+  assert.equal(wrong.length, 3);
+  assert.equal(Object.keys(found).length, ITEMS.length - 3);
+});
+
+test("the basket gets the player, the address and every line", async () => {
+  const seen = [];
+  const fake = async (url, o) => {
+    const path = url.replace("https://headless.tebex.io/api", "");
+    seen.push([o.method, path, o.body ? JSON.parse(o.body) : null, o.headers.Authorization]);
+    const data = path.endsWith("/packages") && o.method === "GET" ? packages() : { ident: "abc123-def456", links: { checkout: "https://pay.tebex.io/abc123-def456" } };
+    return { ok: true, status: 200, json: async () => ({ data }) };
+  };
+  const order = priceOrder([{ id: "spawner-evoker", quantity: 3 }, { id: "key-common", quantity: 7 }]);
+  const k = { token: "t1", secret: "s1" };
+  const b = await basket(k, { name: ".Bedrock", order, ip: "8.8.8.8", site: "https://www.valesmp.shop", away: true }, fake);
+  assert.deepEqual(b, { ident: "abc123-def456", url: "https://pay.tebex.io/abc123-def456" });
+  assert.equal(seen[1][2].username, ".Bedrock");
+  assert.equal(seen[1][2].ip_address, "8.8.8.8");
+  assert.equal(seen[1][2].complete_auto_redirect, true);
+  assert.deepEqual(seen.slice(2).map((s) => s[2].quantity), [3, 7]);
+  assert.equal(seen[1][3], `Basic ${Buffer.from("t1:s1").toString("base64")}`);
+  await basket(k, { name: "Steve", order, ip: "", site: "https://x", away: false }, fake);
+  assert.equal(seen.filter((s) => s[0] === "GET").length, 1);
+  assert.ok(!("ip_address" in seen[4][2]));
+  const bad = async (url, o) => ({ ok: true, status: 200, json: async () => ({ data: url.endsWith("/packages") && o.method === "GET" ? packages() : { ident: "abc123-def456", links: { checkout: "https://evil.example/tebex.io/" } } }) });
+  await assert.rejects(basket(k, { name: "Steve", order, ip: "", site: "https://x" }, bad), /strange/);
+  assert.equal(customer({ "x-forwarded-for": "9.9.9.9, 10.0.0.1" }), "9.9.9.9");
+  assert.equal(customer({ "x-real-ip": "127.0.0.1" }), "");
+});
+
+test("only a signed message is believed", async () => {
+  const secret = "0d45982a10e3a072d0c1261c55dd9918";
+  const raw = JSON.stringify({ id: "v1", type: "validation.webhook", subject: {} });
+  const sig = createHmac("sha256", secret).update(createHash("sha256").update(raw).digest("hex")).digest("hex");
+  assert.ok(signed(raw, sig, secret));
+  assert.ok(!signed(raw + " ", sig, secret));
+  assert.ok(!signed(raw, sig, ""));
+  assert.ok(!signed(raw, "", secret));
+  const { POST } = await import("../api/tebex.js");
+  process.env.TEBEX_WEBHOOK_SECRET = secret;
+  const ask = (s) => POST(new Request("https://x/api/tebex", { method: "POST", body: raw, headers: { "X-Signature": s } }));
+  const good = await ask(sig);
+  assert.equal(good.status, 200);
+  assert.deepEqual(await good.json(), { id: "v1" });
+  assert.equal((await ask("0".repeat(64))).status, 404);
+  delete process.env.TEBEX_WEBHOOK_SECRET;
+  assert.equal((await ask(sig)).status, 404);
+});
+
+test("a payment becomes a delivery, and only by package name", () => {
+  const d = toDelivery(payment());
+  assert.equal(d.txn, "tbx-1234abcd5678");
+  assert.equal(d.name, "Steve");
+  assert.deepEqual(d.lines.map((l) => [l.item, l.amount]), [["spawner-panda", 2], ["key-common", 5]]);
+  assert.equal(d.lines.reduce((s, l) => s + l.cents, 0), 4623);
+  assert.equal(d.lines[0].shown, "200x Panda Spawner");
+  assert.equal(toDelivery(payment({ status: { id: 2 } })), null);
+  assert.equal(toDelivery(payment({ products: [{ name: "Vale Rank", quantity: 1 }], customer: { username: { username: ".Bedrock" } } })).name, ".Bedrock");
+  assert.throws(() => toDelivery(payment({ products: [], customer: {} })), /player name/);
+  assert.throws(() => toDelivery(payment({ transaction_id: "../x" })), /number/);
+  assert.deepEqual(split(100, [1, 1, 1]), [33, 33, 34]);
+  assert.match(toDelivery(payment({ transaction_id: "tbx-" + "a".repeat(40) })).txn, /^[A-Za-z0-9_-]{6,64}$/);
+});
+
+test("discord logs a purchase once, test payments need a listed name", async () => {
+  const seen = new Set();
+  const logs = [];
+  const sent = [];
+  const deps = {
+    env: { TEBEX_TEST_NAMES: "ImNowLoading, Other" },
+    send: async (o) => {
+      sent.push(o);
+      const fresh = !seen.has(o.txn);
+      seen.add(o.txn);
+      return { fresh, server: "spawn" };
+    },
+    log: async (e) => logs.push(e),
+  };
+  for (let i = 0; i < 5; i++) await fulfil(payment(), deps);
+  assert.equal(logs.length, 1);
+  assert.match(logs[0].fields.find((f) => f.name === "Items").value, /200x Panda Spawner/);
+  sent.length = logs.length = 0;
+  const test = { payment_method: { name: "Test Payments" }, transaction_id: "tbx-test00001" };
+  assert.equal((await fulfil(payment(test), deps)).ignored, true);
+  assert.equal(sent.length, 0);
+  assert.match(logs[0].title, /ignored/);
+  await fulfil(payment({ ...test, products: [{ name: "Common Key", quantity: 1, custom: { player: "imnowloading" } }] }), deps);
+  assert.equal(sent[0].txn, "TEST-tbx-test00001");
+  logs.length = 0;
+  await fulfil(payment({ transaction_id: "tbx-odd000001", products: [{ name: "Mystery", quantity: 1, username: { username: "Steve" } }] }), deps);
+  assert.match(logs[0].title, /yourself/);
+  assert.equal(sent.length, 1);
 });

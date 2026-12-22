@@ -5,7 +5,6 @@ import { ShopProvider, useShop } from "@/lib/shop";
 import Login from "@/components/Login";
 import Prefs from "@/components/Prefs";
 import { calm } from "@/lib/calm";
-import { api, testKey, type StoreConfig } from "@/lib/api";
 import Loader from "@/components/Loader";
 import Picker from "@/components/Picker";
 import Header from "@/components/Header";
@@ -22,16 +21,6 @@ type Page = "pick" | "survival";
 type Wipe = { top: number; right: number; bottom: number; left: number };
 
 const page = (): Page => (location.pathname.replace(/\/$/, "") === "/survival" ? "survival" : "pick");
-
-function TestBanner() {
-  const [sandbox, setSandbox] = useState(false);
-  useEffect(() => {
-    if (!testKey()) return;
-    api<StoreConfig>("/api/config").then((c) => setSandbox(c.mode === "sandbox")).catch(() => setSandbox(false));
-  }, []);
-  if (!sandbox) return null;
-  return <div className="fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#ffc928] px-5 py-2.5 text-[14px] font-semibold text-black">PayPal sandbox test, no real money</div>;
-}
 
 function Sheets() {
   const { sheet } = useShop();
@@ -89,7 +78,6 @@ export default function App() {
         ) : null}
         <CartDrawer />
         <Sheets />
-        <TestBanner />
         <AnimatePresence>
           {wipe && (
             <motion.div

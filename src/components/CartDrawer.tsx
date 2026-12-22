@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Trash2, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { useShop, type Word } from "@/lib/shop";
 import { MIN_ORDER_CENTS, type Item } from "@/lib/catalog";
-import { api, type Capture } from "@/lib/api";
-import { loadPayPal } from "@/lib/paypal";
+import { api, type Basket } from "@/lib/api";
+import { loadTebex, openTebex, small } from "@/lib/tebex";
 import { DISCORD } from "@/lib/links";
 import { EASE, Roll } from "./Motion";
 import Object3D from "./Object3D";
@@ -29,7 +29,22 @@ function Thumb({ item }: { item: Item }) {
   );
 }
 
-type Failure = Error & { data?: { code?: Word; retry?: boolean; stale?: boolean } };
+type Failure = Error & { data?: { code?: Word } };
+type Done = { name: string; items: string[] };
+
+const KEPT = "valesmp-order";
+
+function returned(): Done | null {
+  if (new URLSearchParams(location.search).get("paid") !== "1") return null;
+  history.replaceState(null, "", location.pathname);
+  try {
+    const d = JSON.parse(sessionStorage.getItem(KEPT) || "null");
+    sessionStorage.removeItem(KEPT);
+    return d && typeof d.name === "string" && Array.isArray(d.items) ? d : null;
+  } catch {
+    return null;
+  }
+}
 
 function Confetti() {
   const bits = useMemo(() => Array.from({ length: 44 }, (_, i) => ({
@@ -47,75 +62,52 @@ function Confetti() {
   );
 }
 
-function Pay({ name, onDone, onError }: { name: string; onDone: (c: Capture) => void; onError: (m: string) => void }) {
+function Pay({ name, items, onDone, onError }: { name: string; items: string[]; onDone: (d: Done) => void; onError: (m: string) => void }) {
   const { lines } = useCart();
-  const { t, currency, minor, reload } = useShop();
-  const box = useRef<HTMLDivElement>(null);
+  const { t, lang, show, minor, reload } = useShop();
   const [state, setState] = useState<"loading" | "ready" | "off" | "busy">("loading");
-  const sum = lines.reduce((s, l) => s + minor(l.item, l.quantity), 0);
-  const latest = useRef({ name, lines, sum, t });
-  latest.current = { name, lines, sum, t };
-  const say = (e: unknown) => onError(latest.current.t((e as Failure).data?.code || "eGeneric"));
 
   useEffect(() => {
     let alive = true;
-    let buttons: { close?: () => Promise<void> } | null = null;
-    (async () => {
-      try {
-        const cfg = await reload();
-        if (!cfg.clientId) {
-          if (alive) setState("off");
-          return;
-        }
-        const paypal = await loadPayPal(cfg.clientId, currency);
-        if (!alive || !box.current) return;
-        const b = paypal.Buttons({
-          style: { layout: "vertical", color: "gold", shape: "pill", label: "pay", height: 50 },
-          createOrder: async () => {
-            const { name: n, lines: l, sum: seen } = latest.current;
-            try {
-              const res = await api<{ id: string }>("/api/checkout", { name: n, currency, total: seen, lines: l.map((x) => ({ id: x.item.id, quantity: x.quantity })) });
-              return res.id;
-            } catch (e) {
-              if ((e as Failure).data?.stale) await reload().catch(() => undefined);
-              throw e;
-            }
-          },
-          onApprove: async (data: { orderID: string }, actions: { restart?: () => void }) => {
-            setState("busy");
-            try {
-              onDone(await api<Capture>("/api/capture", { id: data.orderID }));
-            } catch (e) {
-              setState("ready");
-              say(e);
-              if ((e as Failure).data?.retry) actions?.restart?.();
-            }
-          },
-          onError: say,
-        });
-        buttons = b;
-        box.current.innerHTML = "";
-        await b.render(box.current);
-        if (alive) setState("ready");
-      } catch (e) {
-        if (alive) {
-          setState("off");
-          say(e);
-        }
-      }
-    })();
+    reload().then((c) => alive && setState(c.open ? "ready" : "off")).catch(() => alive && setState("ready"));
+    if (!small()) loadTebex().catch(() => undefined);
     return () => {
       alive = false;
-      buttons?.close?.().catch(() => undefined);
     };
-  }, [onDone, onError, currency]);
+  }, [reload]);
 
+  const pay = async () => {
+    if (state !== "ready") return;
+    setState("busy");
+    onError("");
+    const done = { name, items };
+    const away = small();
+    try {
+      const b = await api<Basket>("/api/checkout", { name, away, lines: lines.map((l) => ({ id: l.item.id, quantity: l.quantity })) });
+      const leave = () => {
+        sessionStorage.setItem(KEPT, JSON.stringify(done));
+        location.assign(b.url);
+      };
+      if (away) return leave();
+      try {
+        await openTebex(b.ident, lang, { paid: () => onDone(done), closed: () => setState("ready") });
+      } catch {
+        leave();
+      }
+    } catch (e) {
+      setState("ready");
+      onError(t((e as Failure).data?.code || "eGeneric"));
+    }
+  };
+
+  if (state === "loading") return <div className="h-14 animate-pulse rounded-full bg-lift" aria-hidden />;
+  if (state === "off") return <div className="rounded-[20px] bg-lift p-4 text-[15px] leading-snug">{t("off")}</div>;
   return (
-    <div className="relative">
-      {state === "loading" && <div className="h-[50px] animate-pulse rounded-full bg-lift" aria-hidden />}
-      {state === "off" && <div className="rounded-[20px] bg-lift p-4 text-[15px] leading-snug">{t("off")}</div>}
-      {state === "busy" && <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] bg-card font-semibold">{t("busy")}</div>}
-      <div ref={box} className={state === "loading" || state === "off" ? "hidden" : "rounded-[28px] bg-white p-3"} />
+    <div>
+      <button className="pill pill-white h-14 w-full disabled:opacity-60" disabled={state === "busy"} onClick={pay}>
+        {state === "busy" ? t("busy") : t("payNow", { price: show(lines.reduce((s, l) => s + minor(l.item, l.quantity), 0)) })}
+      </button>
+      <p className="mt-3 text-center text-[14px] leading-snug text-soft">{t("payNote")}</p>
     </div>
   );
 }
@@ -128,10 +120,18 @@ export default function CartDrawer() {
     return q * item.unit === 1 ? base : `${q * item.unit}x ${base}`;
   };
   const [error, setError] = useState("");
-  const [done, setDone] = useState<Capture | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
   const enough = total >= MIN_ORDER_CENTS;
   const onError = useMemo(() => (m: string) => setError(m), []);
-  const onDone = useMemo(() => (c: Capture) => { setError(""); setDone(c); clear(); }, [clear]);
+  const onDone = useMemo(() => (d: Done) => { setError(""); setDone(d); clear(); }, [clear]);
+
+  useEffect(() => {
+    const back = returned();
+    if (!back) return;
+    setDone(back);
+    clear();
+    setOpen(true);
+  }, [clear, setOpen]);
 
   useEffect(() => {
     if (!open || sheet) return;
@@ -169,9 +169,8 @@ export default function CartDrawer() {
                 <Confetti />
                 <Object3D kind="arrive" state={skin} follow className="h-[300px] w-full" />
                 <h3 className="mt-4 text-[52px] font-extrabold leading-none tracking-[-0.05em]">{t("thanks")}</h3>
-                {done.items && <p className="mt-5 max-w-[32ch] text-[19px] font-semibold leading-snug">{done.items.join(", ")}</p>}
-                <p className="mt-4 max-w-[32ch] text-[18px] leading-snug text-soft">{done.queued ? t("onWay", { name: done.name || "" }) : t("eLater")}</p>
-                <p className="mt-5 text-[14px] text-soft">{t("order", { id: done.order })}</p>
+                {done.items.length > 0 && <p className="mt-5 max-w-[32ch] text-[19px] font-semibold leading-snug">{done.items.join(", ")}</p>}
+                <p className="mt-4 max-w-[32ch] text-[18px] leading-snug text-soft">{t("onWay", { name: done.name })}</p>
                 <button className="pill pill-white mt-9 h-14 px-9" onClick={() => { setDone(null); setOpen(false); }}>{t("back")}</button>
               </div>
             ) : lines.length === 0 ? (
@@ -220,7 +219,7 @@ export default function CartDrawer() {
                   ) : !player ? (
                     <button className="pill pill-white h-14 w-full" onClick={() => setSheet("login")}>{t("loginPay")}</button>
                   ) : (
-                    <Pay name={player.name} onDone={onDone} onError={onError} />
+                    <Pay name={player.name} items={lines.map((l) => title(l.item, l.quantity))} onDone={onDone} onError={onError} />
                   )}
                   <p className="text-center text-[14px] text-soft"><a className="underline underline-offset-4 hover:text-white" href={DISCORD} target="_blank" rel="noreferrer">{t("discord")}</a></p>
                 </div>

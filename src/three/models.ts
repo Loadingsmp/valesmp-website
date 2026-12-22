@@ -158,6 +158,7 @@ export function show(id: string): Model {
     const lean = new THREE.Group();
     lean.rotation.z = -0.62;
     lean.add(k.root);
+    lean.scale.setScalar(Math.min(1, 21.2 / k.size));
     const hold = new THREE.Group();
     hold.add(lean);
     root.add(hold);
@@ -471,7 +472,7 @@ export function arrive(): Model {
   root.add(flakes.mesh);
   const w = wearer(stand, () => model.fresh?.());
   w.load(STEVE, "");
-  const gifts = [...["loot", "tools", "netherite", "spawner"].map((id) => {
+  const gifts = [...["vale", "sapphire", "blossom", "spawner"].map((id) => {
     const k = key(id).root;
     k.scale.setScalar(0.62);
     k.rotation.z = -0.62;

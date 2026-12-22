@@ -14,6 +14,12 @@ function localApi(): Plugin {
         for await (const part of req) raw += part;
         const out = Object.assign(res, { status: (code: number) => { res.statusCode = code; return res; } });
         const mod = await server.ssrLoadModule(`/api/${route[1]}.js`);
+        if (mod[req.method || "GET"]) {
+          const answer: Response = await mod[req.method || "GET"](new Request(url, { method: req.method, headers: req.headers as Record<string, string>, body: raw || undefined }));
+          res.statusCode = answer.status;
+          answer.headers.forEach((v, k) => res.setHeader(k, v));
+          return res.end(await answer.text());
+        }
         await mod.default(Object.assign(req, { query: Object.fromEntries(url.searchParams), body: raw }), out);
       });
     },

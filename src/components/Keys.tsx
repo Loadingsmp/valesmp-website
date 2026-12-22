@@ -9,14 +9,14 @@ import Object3D from "./Object3D";
 import Stepper from "./Stepper";
 import { EASE, Roll } from "./Motion";
 
-export const keyArt = (item: Item) => (item.crate || "").replace("-crate", "");
+export const keyArt = (item: Item) => item.id.replace("key-", "");
 
 const LOOK: Record<string, { bg: string; ink: string; word: string; size: number }> = {
   common: { bg: "#39424e", ink: "#ffffff", word: "#4b5665", size: 21.5 },
-  tools: { bg: "#6a35e0", ink: "#ffffff", word: "#8150f0", size: 34 },
-  netherite: { bg: "#d5caf4", ink: "#17121f", word: "#beb0e8", size: 22.5 },
-  loot: { bg: "#ffc62b", ink: "#231900", word: "#f3ad00", size: 42 },
+  sapphire: { bg: "#1f55f0", ink: "#ffffff", word: "#3f72ff", size: 24 },
   spawner: { bg: "#10275c", ink: "#ffffff", word: "#1c3c86", size: 22 },
+  blossom: { bg: "#7d1748", ink: "#ffffff", word: "#98245c", size: 25 },
+  vale: { bg: "#8fe03c", ink: "#122600", word: "#7bcd27", size: 45 },
 };
 const STEP = 0.65;
 

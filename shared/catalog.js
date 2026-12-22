@@ -52,10 +52,10 @@ const key = (id, name, cents, crate, unit, colour, picks) => ({
 
 export const KEYS = [
   key("key-common", "Common", 100, "common", 1, "#C9D1D9", "Pick one enchanted diamond helmet, chestplate, leggings, boots, sword, pickaxe or axe."),
-  key("key-tools", "Tools", 149, "tools-crate", 1, "#FFD34D", "Pick one special tool: drill, harvester, shovel, axe, ender pearl, water bucket or lava bucket."),
-  key("key-netherite", "Netherite", 189, "netherite", 1, "#B07CFF", "Pick one enchanted netherite armour piece, sword, pickaxe or axe."),
-  key("key-loot", "Loot", 229, "loot-crate", 1, "#FF6B6B", "Pick an enchanted golden apple, a mace, a netherite spear, a riptide trident or a netherite pickaxe."),
+  key("key-sapphire", "Sapphire", 280, "tools-crate", 1, "#2E6BFF", "Pick one special tool: drill, harvester, shovel, axe, ender pearl, water bucket or lava bucket."),
   key("key-spawner", "Spawner", 420, "spawner-crate", 10, "#3498DB", "Each key picks one spawner: skeleton, iron golem, panda, blaze, spider, cow or creeper."),
+  key("key-blossom", "Blossom", 585, "netherite", 1, "#FF7DB4", "Pick one enchanted netherite armour piece, sword, pickaxe or axe."),
+  key("key-vale", "Vale", 585, "loot-crate", 1, "#5FB512", "Pick an enchanted golden apple, a mace, a netherite spear, a riptide trident or a netherite pickaxe."),
 ];
 
 export const ITEMS = [...RANKS, ...SPAWNERS, ...KEYS];

@@ -14,19 +14,18 @@ export async function log(embed, env = process.env, fetcher = fetch) {
   }
 }
 
-export function purchaseEmbed({ name, lines, total, currency, txn, captureId, mode, server }) {
-  const sandbox = mode === "sandbox";
+export function purchaseEmbed({ name, lines, total, currency, payment, method, test, server }) {
   return {
-    title: sandbox ? "Test purchase (PayPal sandbox)" : "New purchase",
-    color: sandbox ? 0x9aa4b2 : 0x71f521,
+    title: test ? "Test purchase, no real money" : "New purchase",
+    color: test ? 0x9aa4b2 : 0x71f521,
     thumbnail: { url: `https://mc-heads.net/head/${encodeURIComponent(name.replace(/^\./, ""))}/96` },
     fields: [
       { name: "Player", value: `\`${name}\``, inline: true },
       { name: "Total", value: `${total} ${currency}`, inline: true },
       { name: "Queued on", value: server || "-", inline: true },
       { name: "Items", value: lines.map((l) => `• ${l}`).join("\n").slice(0, 1000) || "-" },
-      { name: "PayPal order", value: `\`${txn}\``, inline: true },
-      { name: "Capture", value: captureId ? `\`${captureId}\`` : "-", inline: true },
+      { name: "Tebex payment", value: `\`${payment}\``, inline: true },
+      { name: "Paid with", value: method || "-", inline: true },
     ],
     timestamp: new Date().toISOString(),
     footer: { text: "valesmp.shop" },
