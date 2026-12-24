@@ -32,10 +32,10 @@ test("spawners cost what the price list says, per 100", () => {
 });
 
 test("the sale lowers ranks and spawners, never keys", () => {
-  assert.deepEqual(SALE, { percent: 15, categories: ["ranks", "spawners"] });
-  assert.deepEqual(RANKS.map((i) => i.cents), [535, 849, 1317, 1997]);
-  assert.deepEqual(RANKS.map((i) => convert(i, "USD", { USD: 1.5 })), [679, 1104, 1699, 2549]);
-  assert.deepEqual(SPAWNERS.map((i) => i.cents), [2124, 2124, 1614, 1614, 1614, 1359, 1189, 1189, 1189]);
+  assert.deepEqual(SALE, { percent: 20, categories: ["ranks", "spawners"] });
+  assert.deepEqual(RANKS.map((i) => i.cents), [503, 799, 1239, 1879]);
+  assert.deepEqual(RANKS.map((i) => convert(i, "USD", { USD: 1.5 })), [639, 1039, 1599, 2399]);
+  assert.deepEqual(SPAWNERS.map((i) => i.cents), [1999, 1999, 1519, 1519, 1519, 1279, 1119, 1119, 1119]);
   for (const i of [...RANKS, ...SPAWNERS]) assert.equal(i.cents, lowered(i.before.cents));
   for (const i of KEYS) assert.equal(i.before, undefined);
   const plain = { id: "x", category: "ranks", cents: 1000, usd: 1299 };
@@ -46,7 +46,7 @@ test("the sale lowers ranks and spawners, never keys", () => {
 
 test("orders are priced on the server, never from the client", () => {
   const p = priceOrder([{ id: "spawner-panda", quantity: 10, cents: 1 }, { id: "rank-vale", quantity: 1, price: 0 }]);
-  assert.equal(p.total, 1614 * 10 + 1997);
+  assert.equal(p.total, 1519 * 10 + 1879);
   assert.throws(() => priceOrder([]), /empty/);
   assert.throws(() => priceOrder([{ id: "nope", quantity: 1 }]), /no longer sold/);
   assert.throws(() => priceOrder([{ id: "rank-vale", quantity: 2 }]), /between 1 and 1/);

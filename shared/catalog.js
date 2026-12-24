@@ -1,7 +1,7 @@
 export const MIN_ORDER_CENTS = 100;
 export const MAX_LINES = 20;
 export const RANK_DAYS = 30;
-export const SALE = { percent: 15, categories: ["ranks", "spawners"] };
+export const SALE = { percent: 20, categories: ["ranks", "spawners"] };
 
 export function lowered(price, percent = SALE.percent) {
   return Math.round((price * (100 - percent)) / 100);
