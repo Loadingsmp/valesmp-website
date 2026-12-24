@@ -1,5 +1,8 @@
 export const MIN_ORDER_CENTS: number;
 export const MAX_LINES: number;
+export const SALE: { percent: number; categories: string[] };
+export function lowered(price: number, percent?: number): number;
+export function onSale(item: unknown, sale?: { percent: number; categories: string[] }): unknown;
 export const CATEGORIES: { id: string; name: string; blurb: string }[];
 export const RANKS: unknown[];
 export const SPAWNERS: unknown[];

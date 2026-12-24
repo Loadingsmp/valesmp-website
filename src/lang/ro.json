@@ -1,7 +1,7 @@
 {
 "pick":"Alege modul de joc","pickText":"Ranguri, spawnere și chei","soon":"În curând",
 "ranks":"Ranguri","keys":"Chei","spawners":"Spawnere","help":"Ajutor","cart":"Coș","login":"Intră",
-"heroText":"Ranguri, spawnere și chei de cufere, în jocul tău la câteva secunde după plată.","playing":"{n} joacă acum","start":"Spre magazin","copied":"Copiat",
+"heroText":"Ranguri, spawnere și chei de cufere, în jocul tău la câteva secunde după plată.","playing":"{n} joacă acum","sale":"{n}% reducere la ranguri și spawnere","start":"Spre magazin","copied":"Copiat",
 "ranksSub":"Câte 30 de zile. Dacă cumperi din nou, zilele se adună.","days":"pentru {n} de zile","homes":"Case","slots":"Locuri la licitație","coins":"Coins pe oră","kits":"Kituri pe zi","instead":"în loc de {n}","afk":"chiar și când ești AFK","kitGear":"echipament de netherit, 21 de totemuri","kitFull":"set complet de netherit, 21 de totemuri","rankExtra":"Zbor la spawn, nume colorat și un loc mai sus în listă","get":"Ia {name}","inCart":"În coșul tău",
 "keysSub":"La fiecare cufăr alegi tu recompensa. Cheile tale te așteaptă în /keys.","key":"Cheie {name}","amount":"Cantitate: {n}","add":"Adaugă în coș",
 "key-common":"Alege un coif, o platoșă, pantaloni, cizme, o sabie, un târnăcop sau un topor de diamant, vrăjite.","key-sapphire":"Alege o unealtă specială: burghiu, secerătoare, lopată, topor, perlă de Ender, găleată cu apă sau găleată cu lavă.","key-blossom":"Alege o piesă de armură, o sabie, un târnăcop sau un topor de netherit, vrăjite.","key-vale":"Alege un măr auriu fermecat, un buzdugan, o suliță de netherit, un trident cu Propulsie sau un târnăcop de netherit.","key-spawner":"Fiecare cheie îți dă un spawner la alegere: schelet, golem de fier, panda, blaze, păianjen, vacă sau creeper.",

@@ -311,7 +311,7 @@ export default function CartDrawer() {
                           <Thumb item={item} />
                           <div className="min-w-0 flex-1">
                             <p className="text-[17px] font-semibold leading-tight tracking-[-0.015em]">{title(item, quantity)}</p>
-                            <p className="mt-1 text-[15px] text-soft">{price(item, quantity)}{item.days ? ` ${t("days", { n: item.days })}` : ""}</p>
+                            <p className="mt-1 text-[15px] text-soft">{item.before && <s className="mr-1.5 opacity-70">{price(item.before, quantity)}</s>}{price(item, quantity)}{item.days ? ` ${t("days", { n: item.days })}` : ""}</p>
                             {item.max > 1 && <div className="mt-2 flex"><Stepper value={quantity} max={item.max} onChange={(v) => set(item.id, v)} label={item.name} /></div>}
                           </div>
                           <button onClick={() => remove(item.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-soft transition hover:bg-lift hover:text-white" aria-label={`${t("remove")} ${item.name}`}><Trash2 size={18} strokeWidth={2.2} /></button>

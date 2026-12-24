@@ -1,7 +1,7 @@
 {
 "pick":"Oyun modunu seç","pickText":"Rütbeler, spawnerlar ve anahtarlar","soon":"Yakında",
 "ranks":"Rütbeler","keys":"Anahtarlar","spawners":"Spawnerlar","help":"Yardım","cart":"Sepet","login":"Giriş yap",
-"heroText":"Rütbeler, spawnerlar ve kasa anahtarları, ödemeden saniyeler sonra oyununda.","playing":"{n} kişi oynuyor","start":"Mağazaya git","copied":"Kopyalandı",
+"heroText":"Rütbeler, spawnerlar ve kasa anahtarları, ödemeden saniyeler sonra oyununda.","playing":"{n} kişi oynuyor","sale":"Rütbe ve spawnerlarda %{n} indirim","start":"Mağazaya git","copied":"Kopyalandı",
 "ranksSub":"Her biri 30 gün. Tekrar alırsan günler eklenir.","days":"{n} gün için","homes":"Ev","slots":"Müzayede yeri","coins":"Saatlik coin","kits":"Günlük kit","instead":"{n} yerine","afk":"AFK iken bile","kitGear":"netherit ekipman, 21 totem","kitFull":"tam netherit set, 21 totem","rankExtra":"Spawnda uçma, renkli isim ve oyuncu listesinde daha üst sıra","get":"{name} al","inCart":"Sepetinde",
 "keysSub":"Her kasada ödülü sen seçersin. Anahtarların /keys içinde bekler.","key":"{name} anahtarı","amount":"Adet: {n}","add":"Sepete ekle",
 "key-common":"Büyülü bir elmas miğfer, göğüslük, pantolon, bot, kılıç, kazma veya balta seç.","key-sapphire":"Özel bir alet seç: matkap, hasatçı, kürek, balta, ender incisi, su kovası veya lav kovası.","key-blossom":"Büyülü bir netherit zırh parçası, kılıç, kazma veya balta seç.","key-vale":"Büyülü altın elma, topuz, netherit mızrak, Riptide büyülü üç dişli mızrak veya netherit kazma seç.","key-spawner":"Her anahtar seçtiğin bir spawner verir: iskelet, demir golem, panda, blaze, örümcek, inek veya creeper.",

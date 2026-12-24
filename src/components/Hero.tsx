@@ -5,6 +5,7 @@ import Object3D from "./Object3D";
 import { SERVER_ADDRESS } from "@/lib/links";
 import { useShop } from "@/lib/shop";
 import { api } from "@/lib/api";
+import { SALE } from "@/lib/catalog";
 import { EASE } from "./Motion";
 
 function Address() {
@@ -68,6 +69,11 @@ export default function Hero() {
       <motion.div className="wrap absolute inset-x-0 bottom-7 flex flex-col gap-5 md:bottom-11 md:flex-row md:items-end md:justify-between" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.6 }}>
         <div>
           <Playing />
+          {SALE.percent > 0 && (
+            <a href="#ranks" className="mb-4 inline-flex min-h-10 items-center rounded-full bg-[#ffc928] px-4 py-2 text-[15px] leading-tight font-extrabold tracking-[-0.02em] text-black transition duration-300 ease-out hover:bg-[#ffd75a] active:scale-[0.96] md:min-h-11 md:px-5 md:text-[19px]">
+              {t("sale", { n: SALE.percent })}
+            </a>
+          )}
           <p className="max-w-[30ch] text-[18px] font-medium leading-snug md:max-w-[26ch] md:text-[24px]">{t("heroText")}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">

@@ -1,6 +1,18 @@
 export const MIN_ORDER_CENTS = 100;
 export const MAX_LINES = 20;
 export const RANK_DAYS = 30;
+export const SALE = { percent: 15, categories: ["ranks", "spawners"] };
+
+export function lowered(price, percent = SALE.percent) {
+  return Math.round((price * (100 - percent)) / 100);
+}
+
+export function onSale(item, sale = SALE) {
+  if (!(sale.percent > 0) || !sale.categories.includes(item.category)) return item;
+  const { cents, usd } = item;
+  const now = { cents: lowered(cents, sale.percent), ...(usd ? { usd: lowered(usd, sale.percent) } : {}) };
+  return { ...item, ...now, before: { cents, ...(usd ? { usd } : {}) } };
+}
 
 export const CATEGORIES = [
   { id: "ranks", name: "Ranks", blurb: "Monthly ranks with perks on every SMP server." },
@@ -25,7 +37,7 @@ export const RANKS = [
   rank("rank-ultimate", "Ultimate", 999, 1299, "ultimate", 2, "#FF8A14", "#F07A0C", "#97430A", perks("Ultimate", 9, 10, 120, 3, "netherite gear, 21 totems")),
   rank("rank-eternal", "Eternal", 1549, 1999, "eternal", 3, "#B4B0FF", "#7C74F0", "#3F3899", perks("Eternal", 12, 12, 180, 4, "netherite gear, 21 totems")),
   rank("rank-vale", "Vale", 2349, 2999, "vale", 4, "#B2FF1C", "#5FB512", "#2C6408", perks("Vale", 15, 14, 240, 5, "full netherite set, 21 totems")),
-];
+].map((i) => onSale(i));
 
 const spawner = (mob, name, cents, perHour, drops, head) => ({
   id: `spawner-${mob.replace(/_/g, "-")}`, category: "spawners", name: `${name} Spawner`, short: name, cents, unit: 100, max: 10,
@@ -43,7 +55,7 @@ export const SPAWNERS = [
   spawner("creeper", "Creeper", 1399, 9310, "Gunpowder", "ba5e95735a3f3772b1b485e1502807ae396a72c61bfd36ab41fa71bec2f64aa2"),
   spawner("witch", "Witch", 1399, 4226, "Redstone, Glowstone, Gunpowder", "20e13d18474fc94ed55aeb7069566e4687d773dac16f4c3f8722fc95bf9f2dfa"),
   spawner("spider", "Spider", 1399, 4159, "String, Spider Eyes", "35e248da2e108f09813a6b848a0fcef111300978180eda41d3d1a7a8e4dba3c3"),
-];
+].map((i) => onSale(i));
 
 const key = (id, name, cents, crate, unit, colour, picks) => ({
   id, category: "keys", name: `${name} Key`, short: name, cents, unit, max: 64, crate, colour, picks,
@@ -56,7 +68,7 @@ export const KEYS = [
   key("key-spawner", "Spawner", 420, "spawner-crate", 10, "#3498DB", "Each key picks one spawner: skeleton, iron golem, panda, blaze, spider, cow or creeper."),
   key("key-blossom", "Blossom", 585, "netherite", 1, "#FF7DB4", "Pick one enchanted netherite armour piece, sword, pickaxe or axe."),
   key("key-vale", "Vale", 585, "loot-crate", 1, "#5FB512", "Pick an enchanted golden apple, a mace, a netherite spear, a riptide trident or a netherite pickaxe."),
-];
+].map((i) => onSale(i));
 
 export const ITEMS = [...RANKS, ...SPAWNERS, ...KEYS];
 export const BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

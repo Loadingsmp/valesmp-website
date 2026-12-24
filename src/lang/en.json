@@ -1,7 +1,7 @@
 {
 "pick":"Pick your gamemode","pickText":"Ranks, spawners and keys","soon":"Coming soon",
 "ranks":"Ranks","keys":"Keys","spawners":"Spawners","help":"Help","cart":"Cart","login":"Log in",
-"heroText":"Ranks, spawners and crate keys, in your game seconds after you pay.","playing":"{n} playing now","start":"Start shopping","copied":"Copied",
+"heroText":"Ranks, spawners and crate keys, in your game seconds after you pay.","playing":"{n} playing now","sale":"{n}% off ranks and spawners","start":"Start shopping","copied":"Copied",
 "ranksSub":"30 days each. Buy again and the days add up.","days":"for {n} days","homes":"Homes","slots":"Auction slots","coins":"Coins every hour","kits":"Kits every day","instead":"instead of {n}","afk":"even while AFK","kitGear":"netherite gear, 21 totems","kitFull":"full netherite set, 21 totems","rankExtra":"Fly at spawn, a coloured name and a higher place in the tab","get":"Get {name}","inCart":"In your cart",
 "keysSub":"Every crate lets you pick the reward. Your keys wait in /keys.","key":"{name} key","amount":"Amount: {n}","add":"Add to cart",
 "key-common":"Pick one enchanted diamond helmet, chestplate, leggings, boots, sword, pickaxe or axe.","key-sapphire":"Pick one special tool: drill, harvester, shovel, axe, ender pearl, water bucket or lava bucket.","key-blossom":"Pick one enchanted netherite armour piece, sword, pickaxe or axe.","key-vale":"Pick an enchanted golden apple, a mace, a netherite spear, a riptide trident or a netherite pickaxe.","key-spawner":"Each key picks one spawner: skeleton, iron golem, panda, blaze, spider, cow or creeper.",

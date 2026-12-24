@@ -1,7 +1,7 @@
 {
 "pick":"Válassz játékmódot","pickText":"Rangok, spawnerek és kulcsok","soon":"Hamarosan",
 "ranks":"Rangok","keys":"Kulcsok","spawners":"Spawnerek","help":"Segítség","cart":"Kosár","login":"Belépés",
-"heroText":"Rangok, spawnerek és ládakulcsok, fizetés után másodpercekkel nálad a játékban.","playing":"{n} játékos van fent","start":"Irány a bolt","copied":"Másolva",
+"heroText":"Rangok, spawnerek és ládakulcsok, fizetés után másodpercekkel nálad a játékban.","playing":"{n} játékos van fent","sale":"−{n}% minden rangra és spawnerre","start":"Irány a bolt","copied":"Másolva",
 "ranksSub":"30 napra szólnak. Ha újra megveszed, a napok összeadódnak.","days":"{n} napra","homes":"Otthon","slots":"Aukciós hely","coins":"Coin óránként","kits":"Kit naponta","instead":"{n} helyett","afk":"AFK közben is","kitGear":"netherit felszerelés, 21 totem","kitFull":"teljes netherit szett, 21 totem","rankExtra":"Repülés a spawnon, színes név és előrébb a tabon","get":"{name} megvétele","inCart":"Már a kosárban",
 "keysSub":"Minden ládánál te választod a jutalmat. A kulcsaid a /keys menüben várnak.","key":"{name} kulcs","amount":"Mennyiség: {n}","add":"Kosárba",
 "key-common":"Választhatsz egy bűvölt gyémánt sisakot, mellvértet, nadrágot, csizmát, kardot, csákányt vagy fejszét.","key-sapphire":"Választhatsz egy különleges eszközt: fúró, arató, ásó, fejsze, végzetgyöngy, vizesvödör vagy lávásvödör.","key-blossom":"Választhatsz egy bűvölt netherit páncéldarabot, kardot, csákányt vagy fejszét.","key-vale":"Választhatsz bűvölt aranyalmát, buzogányt, netherit lándzsát, hullámlovas szigonyt vagy netherit csákányt.","key-spawner":"Kulcsonként egy spawnert választasz: csontváz, vasgólem, panda, őrláng, pók, tehén vagy creeper.",

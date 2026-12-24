@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
-import { ITEMS, BY_ID, KEYS, priceOrder, shown, USERNAME, SPAWNERS } from "../shared/catalog.js";
+import { ITEMS, BY_ID, KEYS, RANKS, SALE, lowered, onSale, priceOrder, shown, USERNAME, SPAWNERS } from "../shared/catalog.js";
 import { BASE, CURRENCIES, convert, fixed, localize } from "../shared/currency.js";
 import { basket, compare, customer, itemOf, signed, title } from "../server/tebex.js";
 import { captureOrder, delivery, orderBody } from "../server/paypal.js";
@@ -22,18 +22,31 @@ test("catalogue ids are unique and safe for the game server", () => {
 
 test("spawners cost what the price list says, per 100", () => {
   const list = { evoker: 24.99, wither_skeleton: 24.99, panda: 18.99, blaze: 18.99, skeleton: 18.99, iron_golem: 15.99, creeper: 13.99, witch: 13.99, spider: 13.99 };
-  assert.deepEqual(Object.fromEntries(SPAWNERS.map((s) => [s.mob, s.cents / 100])), list);
+  assert.deepEqual(Object.fromEntries(SPAWNERS.map((s) => [s.mob, (s.before ?? s).cents / 100])), list);
   for (const s of SPAWNERS) assert.equal(s.unit, 100);
   assert.equal(BY_ID["key-common"].cents, 100);
   assert.equal(BY_ID["key-spawner"].cents, 420);
   assert.equal(BASE, "GBP");
-  assert.deepEqual(ITEMS.filter((i) => i.category === "ranks").map((i) => convert(i, "USD", { USD: 1.5 })), [799, 1299, 1999, 2999]);
-  assert.equal(convert(BY_ID["rank-vale"], "GBP", {}), 2349);
+  assert.deepEqual(ITEMS.filter((i) => i.category === "ranks").map((i) => convert(i.before ?? i, "USD", { USD: 1.5 })), [799, 1299, 1999, 2999]);
+  assert.equal(convert(BY_ID["rank-vale"].before ?? BY_ID["rank-vale"], "GBP", {}), 2349);
+});
+
+test("the sale lowers ranks and spawners, never keys", () => {
+  assert.deepEqual(SALE, { percent: 15, categories: ["ranks", "spawners"] });
+  assert.deepEqual(RANKS.map((i) => i.cents), [535, 849, 1317, 1997]);
+  assert.deepEqual(RANKS.map((i) => convert(i, "USD", { USD: 1.5 })), [679, 1104, 1699, 2549]);
+  assert.deepEqual(SPAWNERS.map((i) => i.cents), [2124, 2124, 1614, 1614, 1614, 1359, 1189, 1189, 1189]);
+  for (const i of [...RANKS, ...SPAWNERS]) assert.equal(i.cents, lowered(i.before.cents));
+  for (const i of KEYS) assert.equal(i.before, undefined);
+  const plain = { id: "x", category: "ranks", cents: 1000, usd: 1299 };
+  assert.equal(onSale(plain, { percent: 0, categories: ["ranks"] }), plain);
+  assert.equal(onSale(plain, { percent: 30, categories: ["keys"] }), plain);
+  assert.deepEqual(onSale(plain, { percent: 50, categories: ["ranks"] }), { ...plain, cents: 500, usd: 650, before: { cents: 1000, usd: 1299 } });
 });
 
 test("orders are priced on the server, never from the client", () => {
   const p = priceOrder([{ id: "spawner-panda", quantity: 10, cents: 1 }, { id: "rank-vale", quantity: 1, price: 0 }]);
-  assert.equal(p.total, 1899 * 10 + 2349);
+  assert.equal(p.total, 1614 * 10 + 1997);
   assert.throws(() => priceOrder([]), /empty/);
   assert.throws(() => priceOrder([{ id: "nope", quantity: 1 }]), /no longer sold/);
   assert.throws(() => priceOrder([{ id: "rank-vale", quantity: 2 }]), /between 1 and 1/);

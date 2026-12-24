@@ -1,7 +1,7 @@
 {
 "pick":"Vyber si herní režim","pickText":"Ranky, spawnery a klíče","soon":"Již brzy",
 "ranks":"Ranky","keys":"Klíče","spawners":"Spawnery","help":"Pomoc","cart":"Košík","login":"Přihlásit se",
-"heroText":"Ranky, spawnery a klíče k bednám, ve hře pár sekund po zaplacení.","playing":"{n} právě hraje","start":"Do obchodu","copied":"Zkopírováno",
+"heroText":"Ranky, spawnery a klíče k bednám, ve hře pár sekund po zaplacení.","playing":"{n} právě hraje","sale":"Sleva {n} % na ranky a spawnery","start":"Do obchodu","copied":"Zkopírováno",
 "ranksSub":"Každý na 30 dní. Když ho koupíš znovu, dny se sečtou.","days":"na {n} dní","homes":"Domovy","slots":"Místa v aukci","coins":"Coiny za hodinu","kits":"Kity za den","instead":"místo {n}","afk":"i když jsi AFK","kitGear":"netheritové vybavení, 21 totemů","kitFull":"kompletní netheritový set, 21 totemů","rankExtra":"Létání na spawnu, barevné jméno a vyšší místo v seznamu hráčů","get":"Získat {name}","inCart":"V košíku",
 "keysSub":"U každé bedny si odměnu vybereš sám. Klíče na tebe čekají v /keys.","key":"Klíč {name}","amount":"Počet: {n}","add":"Přidat do košíku",
 "key-common":"Vyber si očarovanou diamantovou helmu, brnění, kalhoty, boty, meč, krumpáč nebo sekeru.","key-sapphire":"Vyber si speciální nástroj: vrták, sklízeč, lopatu, sekeru, enderovou perlu, kbelík vody nebo kbelík lávy.","key-blossom":"Vyber si očarovanou netheritovou část brnění, meč, krumpáč nebo sekeru.","key-vale":"Vyber si očarované zlaté jablko, palcát, netheritové kopí, trojzubec s Riptide nebo netheritový krumpáč.","key-spawner":"Každý klíč dá jeden spawner podle výběru: kostlivec, železný golem, panda, blaze, pavouk, kráva nebo creeper.",

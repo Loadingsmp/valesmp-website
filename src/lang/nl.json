@@ -1,7 +1,7 @@
 {
 "pick":"Kies je spelmodus","pickText":"Ranks, spawners en sleutels","soon":"Binnenkort",
 "ranks":"Ranks","keys":"Sleutels","spawners":"Spawners","help":"Hulp","cart":"Winkelwagen","login":"Inloggen",
-"heroText":"Ranks, spawners en kratsleutels, seconden na je betaling in je spel.","playing":"{n} spelen nu","start":"Naar de winkel","copied":"Gekopieerd",
+"heroText":"Ranks, spawners en kratsleutels, seconden na je betaling in je spel.","playing":"{n} spelen nu","sale":"{n}% korting op ranks en spawners","start":"Naar de winkel","copied":"Gekopieerd",
 "ranksSub":"Elk 30 dagen. Koop je opnieuw, dan komen de dagen erbij.","days":"voor {n} dagen","homes":"Homes","slots":"Veilingplekken","coins":"Coins per uur","kits":"Kits per dag","instead":"in plaats van {n}","afk":"ook als je AFK bent","kitGear":"netherieten uitrusting, 21 totems","kitFull":"volledige netherieten set, 21 totems","rankExtra":"Vliegen op spawn, een gekleurde naam en een hogere plek in de tablijst","get":"{name} kopen","inCart":"In je winkelwagen",
 "keysSub":"Bij elke krat kies jij de beloning. Je sleutels wachten in /keys.","key":"{name}-sleutel","amount":"Aantal: {n}","add":"In winkelwagen",
 "key-common":"Kies een betoverde diamanten helm, borstplaat, beenplaten, laarzen, zwaard, houweel of bijl.","key-sapphire":"Kies een speciaal gereedschap: boor, oogster, schep, bijl, enderparel, wateremmer of lava-emmer.","key-blossom":"Kies een betoverd netherieten harnasdeel, zwaard, houweel of bijl.","key-vale":"Kies een betoverde gouden appel, een strijdknots, een netherieten speer, een drietand met Getijdenstroom of een netherieten houweel.","key-spawner":"Elke sleutel geeft één spawner naar keuze: skelet, ijzergolem, panda, blaze, spin, koe of creeper.",

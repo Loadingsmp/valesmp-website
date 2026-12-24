@@ -1,7 +1,7 @@
 {
 "pick":"Wybierz tryb gry","pickText":"Rangi, spawnery i klucze","soon":"Wkrótce",
 "ranks":"Rangi","keys":"Klucze","spawners":"Spawnery","help":"Pomoc","cart":"Koszyk","login":"Zaloguj się",
-"heroText":"Rangi, spawnery i klucze do skrzyń, w twojej grze kilka sekund po zapłacie.","playing":"{n} gra teraz","start":"Do sklepu","copied":"Skopiowano",
+"heroText":"Rangi, spawnery i klucze do skrzyń, w twojej grze kilka sekund po zapłacie.","playing":"{n} gra teraz","sale":"{n}% zniżki na rangi i spawnery","start":"Do sklepu","copied":"Skopiowano",
 "ranksSub":"Każda na 30 dni. Kup ponownie, a dni się dodadzą.","days":"na {n} dni","homes":"Domy","slots":"Miejsca na aukcji","coins":"Coiny na godzinę","kits":"Zestawy dziennie","instead":"zamiast {n}","afk":"nawet gdy jesteś AFK","kitGear":"ekwipunek z netherytu, 21 totemów","kitFull":"pełny zestaw z netherytu, 21 totemów","rankExtra":"Latanie na spawnie, kolorowy nick i wyższe miejsce na liście graczy","get":"Kup {name}","inCart":"W koszyku",
 "keysSub":"W każdej skrzyni sam wybierasz nagrodę. Twoje klucze czekają w /keys.","key":"Klucz {name}","amount":"Ilość: {n}","add":"Dodaj do koszyka",
 "key-common":"Wybierz zaklęty diamentowy hełm, napierśnik, spodnie, buty, miecz, kilof lub siekierę.","key-sapphire":"Wybierz specjalne narzędzie: wiertło, żniwiarkę, łopatę, siekierę, perłę Endu, wiadro wody lub wiadro lawy.","key-blossom":"Wybierz zaklętą netherytową część zbroi, miecz, kilof lub siekierę.","key-vale":"Wybierz zaklęte złote jabłko, buzdygan, netherytową włócznię, trójząb z Torpedą lub netherytowy kilof.","key-spawner":"Każdy klucz daje jeden wybrany spawner: szkielet, żelazny golem, panda, płomyk, pająk, krowa lub creeper.",

@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { useShop, type Word } from "@/lib/shop";
 import { flyToCart } from "@/lib/fly";
 import Object3D from "./Object3D";
+import Before, { Off } from "./Before";
 import RankWord, { NAME_COLOURS, PixelText, rankOf, tagWidth } from "./RankWord";
 import { Count, EASE, Rise, Roll, Words } from "./Motion";
 
@@ -52,6 +53,7 @@ function Panel({ item, stage }: { item: Item; stage: React.RefObject<HTMLElement
   };
   return (
     <div className="flex min-h-0 flex-1 flex-col rounded-[26px] bg-page p-5 md:rounded-[32px] md:p-7">
+      <Before item={item} className="mb-1.5" />
       <div className="flex flex-wrap items-baseline gap-x-2.5">
         <Roll value={price(item)} className="text-[48px] font-extrabold leading-[1.1] tracking-[-0.05em] md:text-[56px]" />
         <span className="whitespace-nowrap text-[16px] font-medium text-soft">{t("days", { n: item.days! })}</span>
@@ -104,6 +106,7 @@ function RankCard({ item, on, wide, onPick }: { item: Item; on: boolean; wide: b
       </div>
       {wide && !on && (
         <>
+          {item.before && <span className="absolute inset-x-0 bottom-[78px] flex justify-center"><Off /></span>}
           <span className="absolute inset-x-0 bottom-9 text-center text-[26px] font-extrabold tracking-[-0.04em]">{price(item)}</span>
           <button className="absolute inset-0 rounded-[44px] !outline-offset-[-6px]" aria-label={`${item.name}, ${price(item)}`} onClick={onPick} />
         </>
